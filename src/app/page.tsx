@@ -5,6 +5,8 @@ import { resolveCatalogKind } from "@/music/infra/catalogs/catalog-factory";
 import { createJamendoCatalog } from "@/music/infra/catalogs/jamendo-catalog";
 import { createLocalCatalog, localTracks } from "@/music/infra/catalogs/local-catalog";
 
+export const dynamic = "force-dynamic";
+
 const parseTags = (value: string) =>
   value
     .split(",")

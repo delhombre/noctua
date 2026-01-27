@@ -3,30 +3,24 @@ import { useMemo } from "react";
 
 export type Color4Palette = [string, string, string, string, string];
 
-const mulberry32 = (seed: number) => {
-  let value = seed % 2_147_483_647;
-  if (value <= 0) {
-    value += 2_147_483_646;
-  }
-  return () => {
-    value = (value * 48_271) % 2_147_483_647;
-    return value / 2_147_483_647;
-  };
-};
+export const createBackgroundSeed = (params: { index: number; entropy: number }) => params.entropy + params.index * 997;
+
+const palettePresets: Color4Palette[] = [
+  ["#8d7dca", "#606080", "#2c2b36", "#1b1a22", "#3f3556"],
+  ["#80ffc3", "#a6574e", "#00298a", "#0a182e", "#1b0e12"],
+  ["#f57ff3", "#58426e", "#210c1c", "#3b1f35", "#12070b"],
+  ["#6e7ea8", "#2e2b3d", "#1b141f", "#445160", "#2a1f2a"],
+  ["#4b6b59", "#1c2a22", "#0f1412", "#2b3f35", "#243127"],
+  ["#a0728e", "#3a2b35", "#180f14", "#5b4152", "#2b1c23"],
+];
 
 export const createColor4Palette = (seed: number): Color4Palette => {
   if (seed === 1) {
-    return ["hsl(210 24% 22%)", "hsl(240 20% 16%)", "hsl(260 20% 24%)", "hsl(200 18% 26%)", "hsl(280 22% 18%)"];
+    return ["#80ffc3", "#a6574e", "#00298a", "#0a182e", "#1b0e12"];
   }
 
-  const random = mulberry32(seed);
-  const baseHue = Math.floor(random() * 360);
-  const hues = Array.from({ length: 5 }, (_value, index) => (baseHue + index * 37) % 360);
-  return hues.map((hue, index) => {
-    const lightness = index % 2 === 0 ? 22 : 16;
-    const saturation = index % 2 === 0 ? 24 : 20;
-    return `hsl(${hue} ${saturation}% ${lightness}%)`;
-  }) as Color4Palette;
+  const paletteIndex = Math.abs(seed) % palettePresets.length;
+  return palettePresets[paletteIndex] ?? palettePresets[0];
 };
 
 export const Color4Background = ({ seed, isActive }: { seed: number; isActive: boolean }) => {

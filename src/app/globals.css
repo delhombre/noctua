@@ -8,6 +8,12 @@
 }
 
 @layer utilities {
+  .noctua-text-contrast {
+    text-shadow:
+      0 1px 8px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(0, 0, 0, 0.35);
+  }
+
   .color4bg {
     background-image:
       radial-gradient(60% 60% at 20% 20%, var(--c1), transparent 65%),

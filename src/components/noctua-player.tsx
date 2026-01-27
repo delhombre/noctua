@@ -140,7 +140,9 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       <Color4Background isActive={isRandomBackground} seed={backgroundSeed} />
       <TrackInfoPanel playbackStatus={playbackStatus} track={track} upcomingTracks={upcomingTracks} />
       <PlayPrompt isBackgroundActive={isRandomBackground} />
-      <MusicToggleButton isPlaying={isPlaying} onPause={handlePause} onPlay={handlePlay} />
+      <div className="translate-y-8 sm:translate-y-0">
+        <MusicToggleButton isPlaying={isPlaying} onPause={handlePause} onPlay={handlePlay} />
+      </div>
       <PlaybackDock
         canNavigate={canNavigate}
         isMuted={isMuted}

@@ -22,9 +22,9 @@ export function PlaybackDock({
   onToggleRandomBackground: () => void;
 }) {
   return (
-    <div className="-translate-x-1/2 fixed bottom-6 left-1/2 z-10 flex items-center gap-2 rounded-full border border-white/5 bg-bg-subtle/70 px-3 py-2 text-content-emphasis shadow-lg backdrop-blur">
+    <div className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex items-center gap-1.5 rounded-full border border-white/5 bg-bg-subtle/70 px-2.5 py-2 text-content-emphasis shadow-lg backdrop-blur sm:bottom-6 sm:gap-2 sm:px-3">
       <button
-        className="group flex size-10 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40"
+        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
         disabled={!canNavigate}
         onClick={onBack}
         type="button"
@@ -32,19 +32,19 @@ export function PlaybackDock({
         <ArrowGlyph direction="left" />
       </button>
       <button
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed"
+        className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed sm:size-10"
         disabled={!isPlaying}
         onClick={onStop}
         type="button"
       >
         <motion.div transition={{ type: "spring", stiffness: 220, damping: 16 }} whileHover={{ scale: 1.05 }}>
-          <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
+          <svg aria-hidden="true" className="size-3.5 sm:size-4" viewBox="0 0 24 24">
             <rect fill="currentColor" height="12" rx="2" width="12" x="6" y="6" />
           </svg>
         </motion.div>
       </button>
       <button
-        className="group flex size-10 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40"
+        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
         disabled={!canNavigate}
         onClick={onForward}
         type="button"
@@ -52,14 +52,14 @@ export function PlaybackDock({
         <ArrowGlyph direction="right" />
       </button>
       <button
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35"
+        className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
         onClick={onToggleMute}
         type="button"
       >
         <VolumeGlyph isMuted={isMuted} />
       </button>
       <button
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35"
+        className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
         onClick={onToggleRandomBackground}
         type="button"
       >
@@ -79,7 +79,7 @@ function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
       <div className="relative grid cursor-pointer items-center justify-center">
         <svg
           aria-hidden="true"
-          className="size-4 transition-all duration-500 ease-out group-hover:translate-x-0.25"
+          className="size-3.5 transition-all duration-500 ease-out group-hover:translate-x-0.25 sm:size-4"
           fill="none"
           stroke="currentColor"
           strokeLinecap="round"
@@ -89,7 +89,7 @@ function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
         >
           <path d="M9 6l6 6-6 6" />
         </svg>
-        <div className="absolute right-[6px] h-[2px] w-2.5 origin-right scale-x-0 rounded-[1px] bg-current transition-all duration-300 ease-out group-hover:right-[5px] group-hover:scale-x-100" />
+        <div className="absolute right-[5px] h-[2px] w-2 origin-right scale-x-0 rounded-[1px] bg-current transition-all duration-300 ease-out group-hover:right-[4px] group-hover:scale-x-100 sm:right-[6px] sm:w-2.5 sm:group-hover:right-[5px]" />
       </div>
     </div>
   );
@@ -97,7 +97,7 @@ function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
 
 function ThemeGlyph({ isActive }: { isActive: boolean }) {
   return (
-    <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
+    <svg aria-hidden="true" className="size-3.5 sm:size-4" viewBox="0 0 24 24">
       <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" strokeWidth="1.5" />
       <circle cx="12" cy="12" fill="currentColor" opacity={isActive ? 0.9 : 0.4} r="4" />
     </svg>
@@ -108,11 +108,11 @@ function VolumeGlyph({ isMuted }: { isMuted: boolean }) {
   return (
     <motion.div
       animate={{ rotate: isMuted ? [0, -15, 5, -2, 0] : 0 }}
-      className="relative flex size-5 items-center justify-center"
+      className="relative flex size-4 items-center justify-center sm:size-5"
       initial={false}
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
-      <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
+      <svg aria-hidden="true" className="size-3.5 sm:size-4" viewBox="0 0 24 24">
         <path
           d="M12.5 5.5a1 1 0 0 0-1.7-.7L7.6 8H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.6l3.2 3.2a1 1 0 0 0 1.7-.7v-13Z"
           fill="currentColor"

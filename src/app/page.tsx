@@ -31,7 +31,7 @@ export default async function HomePage() {
   const fallbackTracks = tracks.length > 0 ? tracks : localTracks;
 
   return (
-    <main className="relative flex min-h-svh items-center justify-center overflow-hidden">
+    <main className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 sm:px-6">
       <NoctuaPlayer tracks={fallbackTracks} />
     </main>
   );

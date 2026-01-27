@@ -13,7 +13,7 @@ export function TrackInfoPanel({
   upcomingTracks: Track[];
 }) {
   return (
-    <div className="absolute top-8 right-8 flex flex-col items-end gap-3 text-content-emphasis">
+    <div className="-translate-x-1/2 absolute top-4 left-1/2 z-10 flex w-[min(92vw,360px)] flex-col items-stretch gap-3 text-content-emphasis sm:top-8 sm:right-8 sm:left-auto sm:w-auto sm:translate-x-0 sm:items-end">
       <NowPlayingCard playbackStatus={playbackStatus} track={track} />
       {upcomingTracks.length > 0 ? <UpcomingTracksList tracks={upcomingTracks} /> : null}
     </div>
@@ -22,7 +22,7 @@ export function TrackInfoPanel({
 
 function NowPlayingCard({ playbackStatus, track }: { playbackStatus: PlaybackStatus; track: Track }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-bg-subtle/70 p-3 backdrop-blur">
+    <div className="flex w-full items-center gap-3 rounded-2xl border border-white/5 bg-bg-subtle/70 p-3 backdrop-blur sm:w-auto">
       {track.imageUrl ? (
         <Image
           alt={track.title}
@@ -36,7 +36,7 @@ function NowPlayingCard({ playbackStatus, track }: { playbackStatus: PlaybackSta
           NOCTUA
         </div>
       )}
-      <div className="flex flex-col text-right">
+      <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
         <span className="text-content-muted text-xs uppercase tracking-[0.05em]">
           {getPlaybackStatusLabel(playbackStatus)}
         </span>
@@ -49,7 +49,7 @@ function NowPlayingCard({ playbackStatus, track }: { playbackStatus: PlaybackSta
 
 function UpcomingTracksList({ tracks }: { tracks: Track[] }) {
   return (
-    <div className="flex flex-col gap-2 text-right">
+    <div className="flex max-w-full gap-2 overflow-x-auto pr-1 pb-1 text-left sm:flex-col sm:overflow-visible sm:pr-0 sm:pb-0 sm:text-right">
       {tracks.map((track) => (
         <UpcomingTrackCard key={track.id} track={track} />
       ))}
@@ -61,7 +61,7 @@ function UpcomingTrackCard({ track }: { track: Track }) {
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-bg-default/20 px-3 py-2 text-content-muted"
+      className="flex min-w-[160px] items-center justify-between gap-2 rounded-xl border border-white/5 bg-bg-default/20 px-3 py-2 text-content-muted sm:min-w-0"
       initial={{ opacity: 0, y: 8 }}
       layout
       transition={{ duration: 0.35, ease: "easeOut" }}
@@ -79,11 +79,11 @@ function UpcomingTrackCard({ track }: { track: Track }) {
           NOCTUA
         </div>
       )}
-      <div className="flex flex-col text-right">
-        <span className="wrap-break-word max-w-28 text-[10px] text-content-muted/70 uppercase tracking-[0.05em]">
+      <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
+        <span className="wrap-break-word max-w-36 text-[10px] text-content-muted/80 uppercase tracking-[0.05em] sm:max-w-28">
           {track.title}
         </span>
-        <span className="wrap-break-word max-w-28 text-[10px] text-content-muted/40 uppercase tracking-[0.05em]">
+        <span className="wrap-break-word max-w-36 text-[10px] text-content-muted/60 uppercase tracking-[0.05em] sm:max-w-28">
           {track.artist}
         </span>
       </div>

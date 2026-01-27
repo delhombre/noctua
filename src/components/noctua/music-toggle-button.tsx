@@ -5,10 +5,12 @@ const barsCount = 5;
 const getRandomHeights = () => Array.from({ length: barsCount }, () => Math.random() * 0.8 + 0.2);
 
 export function MusicToggleButton({
+  isLoading = false,
   isPlaying,
   onPause,
   onPlay,
 }: {
+  isLoading?: boolean;
   isPlaying: boolean;
   onPause: () => void;
   onPlay: () => void;
@@ -26,8 +28,18 @@ export function MusicToggleButton({
       };
     }
 
+    if (isLoading) {
+      const waveformIntervalId = setInterval(() => {
+        setHeights(Array.from({ length: barsCount }, () => Math.random() * 0.3 + 0.2));
+      }, 280);
+
+      return () => {
+        clearInterval(waveformIntervalId);
+      };
+    }
+
     setHeights(Array.from({ length: barsCount }, () => 0.1));
-  }, [isPlaying]);
+  }, [isLoading, isPlaying]);
 
   const handleClick = () => {
     if (isPlaying) {

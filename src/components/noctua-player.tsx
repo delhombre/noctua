@@ -31,7 +31,7 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   const [duration, setDuration] = useState(0);
   const [isBuffering, setIsBuffering] = useState(false);
   const [sleepMinutes, setSleepMinutes] = useState<SleepTimerState>(null);
-  const [recentTracks, setRecentTracks] = useState<Track[]>([]);
+  const [_recentTracks, setRecentTracks] = useState<Track[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
   const lastAudioUrlRef = useRef<string | null>(null);
@@ -45,7 +45,6 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   const canNavigate = playlist.length > 1;
   const isPlaying = playbackStatus === "playing";
   const upcomingTracks = useMemo(() => getUpcomingTracks(playlist, index, 5), [index, playlist]);
-  const lastPlayedTrack = recentTracks[1] ?? null;
   const ensurePlayer = useCallback(() => {
     if (playerRef.current || typeof Audio === "undefined") {
       return;
@@ -377,7 +376,6 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       {isFocusMode ? null : (
         <TrackInfoPanel
           isBuffering={isBuffering}
-          lastPlayedTrack={lastPlayedTrack ?? undefined}
           playbackStatus={playbackStatus}
           track={track}
           upcomingTracks={upcomingTracks}

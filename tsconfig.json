@@ -5,7 +5,9 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@craft/ui/*": ["../../packages/ui/src/*"]
+      "@craft/ui/*": ["../../packages/ui/src/*"],
+      "@craft/utils": ["../../packages/utils/src/index.ts"],
+      "@craft/utils/*": ["../../packages/utils/src/*"]
     },
     "plugins": [
       {

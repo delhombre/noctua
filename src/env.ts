@@ -4,7 +4,7 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     JAMENDO_CLIENT_ID: z.string().default(""),
-    REDIS_URL: z.string().min(1),
+    REDIS_URL: z.string().default(""),
     NOCTUA_SITE_URL: z.url().default("http://localhost:3004"),
     NOCTUA_TAGS: z.string().default("relaxation,ambient,lofi"),
     NOCTUA_LIMIT: z.coerce.number().int().min(1).max(50).default(10),

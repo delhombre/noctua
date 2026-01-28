@@ -23,5 +23,8 @@ export const localTracks: Track[] = [
 ];
 
 export const createLocalCatalog = (): MusicCatalog => ({
-  listTracks: ({ limit }: MusicCatalogQuery) => Promise.resolve(localTracks.slice(0, limit)),
+  listTracks: ({ limit, offset }: MusicCatalogQuery) => {
+    const start = Math.max(0, offset ?? 0);
+    return Promise.resolve(localTracks.slice(start, start + limit));
+  },
 });

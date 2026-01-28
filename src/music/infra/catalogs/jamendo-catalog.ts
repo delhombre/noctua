@@ -48,13 +48,16 @@ export const createJamendoCatalog = (options: JamendoCatalogOptions) => {
   const fetcher = options.fetcher ?? fetch;
 
   return {
-    listTracks: async ({ tags, limit }: MusicCatalogQuery) => {
+    listTracks: async ({ tags, limit, offset }: MusicCatalogQuery) => {
       const url = new URL("https://api.jamendo.com/v3.0/tracks/");
 
       url.searchParams.set("client_id", options.clientId);
       url.searchParams.set("format", "json");
       url.searchParams.set("tags", tags.join("+"));
       url.searchParams.set("limit", String(limit));
+      if (typeof offset === "number" && Number.isFinite(offset)) {
+        url.searchParams.set("offset", String(Math.max(0, Math.floor(offset))));
+      }
 
       const response = await fetcher(url.toString());
 

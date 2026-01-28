@@ -7,16 +7,19 @@ import { PlayPrompt } from "@/components/noctua/play-prompt";
 import { PlaybackDock } from "@/components/noctua/playback-dock";
 import { TrackInfoPanel } from "@/components/noctua/track-info-panel";
 import { TrackProgress } from "@/components/noctua/track-progress";
-import { getNextIndex, getPreviousIndex, getUpcomingTracks } from "@/music/domain/playlist";
+import { getNextIndexOrStay, getPreviousIndexOrStay, getUpcomingTracks } from "@/music/domain/playlist";
 import { getPreloadTrack } from "@/music/domain/preload-track";
 import { addRecentTrack } from "@/music/domain/recent-tracks";
 import type { Track } from "@/music/domain/track";
 import { createAudioPlayer } from "@/music/ui/audio-player";
 import type { PlaybackStatus } from "@/music/ui/playback-status";
 import { mergeTracks, shouldPrefetch } from "@/music/ui/playlist-buffer";
+import { getNextRefillDelay, shouldRetryRefill } from "@/music/ui/playlist-refill";
+import { parsePlaylistResponse } from "@/music/ui/playlist-response";
+import { trimPlaylistWindow } from "@/music/ui/playlist-window";
 import { getShortcutAction } from "@/music/ui/shortcuts";
 import { getNextSleepMinutes, type SleepTimerState, toSleepTimerMs } from "@/music/ui/sleep-timer";
-import { getOrCreateUserId } from "@/music/ui/user-identity";
+import { getOrCreateUserId, resolveUserId } from "@/music/ui/user-identity";
 
 export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   const [playlist, setPlaylist] = useState(tracks);
@@ -30,15 +33,20 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isBuffering, setIsBuffering] = useState(false);
+  const [isRecycled, setIsRecycled] = useState(false);
   const [sleepMinutes, setSleepMinutes] = useState<SleepTimerState>(null);
   const [_recentTracks, setRecentTracks] = useState<Track[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
   const lastAudioUrlRef = useRef<string | null>(null);
   const preloadAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastPreloadUrlRef = useRef<string | null>(null);
-  const userIdRef = useRef<string | null>(null);
   const isFetchingRef = useRef(false);
+  const lastRefillAttemptAtRef = useRef(0);
+  const refillDelayRef = useRef(4000);
+  const refillMaxDelay = 30_000;
+  const playlistHistoryLimit = 2;
 
   const track = playlist[index] ?? playlist[0];
   const audioUrl = track?.streamUrl ?? "";
@@ -70,14 +78,24 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   }, [ensurePlayer]);
 
   const handleEnd = useCallback(() => {
-    if (canNavigate) {
-      setShouldAutoplay(true);
-      setPlaybackStatus("paused");
-      setIndex((current) => getNextIndex(current, playlist.length));
+    if (!canNavigate) {
+      setPlaybackStatus("stopped");
       return;
     }
 
-    setPlaybackStatus("stopped");
+    setIndex((current) => {
+      const next = getNextIndexOrStay(current, playlist.length);
+
+      if (next === current) {
+        setShouldAutoplay(false);
+        setPlaybackStatus("stopped");
+        return current;
+      }
+
+      setShouldAutoplay(true);
+      setPlaybackStatus("paused");
+      return next;
+    });
   }, [canNavigate, playlist.length]);
 
   useEffect(() => {
@@ -193,6 +211,25 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   }, [track]);
 
   useEffect(() => {
+    if (playlist.length === 0) {
+      return;
+    }
+
+    const trimmed = trimPlaylistWindow({
+      playlist,
+      index,
+      keepHistory: playlistHistoryLimit,
+    });
+
+    if (trimmed.playlist.length === playlist.length && trimmed.index === index) {
+      return;
+    }
+
+    setPlaylist(trimmed.playlist);
+    setIndex(trimmed.index);
+  }, [index, playlist]);
+
+  useEffect(() => {
     const nextTrack = getPreloadTrack(playlist, index);
     if (!nextTrack?.streamUrl || typeof Audio === "undefined") {
       return;
@@ -215,8 +252,74 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       return;
     }
 
-    userIdRef.current = getOrCreateUserId(window.localStorage);
+    setUserId(getOrCreateUserId(window.localStorage));
   }, []);
+
+  const requestRefill = useCallback(() => {
+    if (isFetchingRef.current) {
+      return;
+    }
+
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const resolvedUserId = resolveUserId(window.localStorage, userId, setUserId);
+    if (!resolvedUserId) {
+      return;
+    }
+
+    isFetchingRef.current = true;
+    lastRefillAttemptAtRef.current = Date.now();
+
+    const knownTrackIds = playlist.map((item) => item.id);
+
+    fetch("/api/playlist", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-noctua-user-id": resolvedUserId,
+      },
+      body: JSON.stringify({ knownTrackIds, limit: 8 }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return null;
+        }
+
+        return response.json();
+      })
+      .then((payload) => {
+        const parsed = parsePlaylistResponse(payload);
+        const shouldBackoff = parsed.recycled || parsed.tracks.length === 0;
+
+        refillDelayRef.current = getNextRefillDelay({
+          currentDelayMs: refillDelayRef.current,
+          baseDelayMs: 4000,
+          maxDelayMs: refillMaxDelay,
+          shouldBackoff,
+        });
+
+        setIsRecycled(parsed.recycled);
+
+        if (parsed.tracks.length === 0) {
+          return;
+        }
+
+        setPlaylist((current) => mergeTracks(current, parsed.tracks));
+      })
+      .catch(() => {
+        refillDelayRef.current = getNextRefillDelay({
+          currentDelayMs: refillDelayRef.current,
+          baseDelayMs: 4000,
+          maxDelayMs: refillMaxDelay,
+          shouldBackoff: true,
+        });
+      })
+      .finally(() => {
+        isFetchingRef.current = false;
+      });
+  }, [playlist, userId]);
 
   useEffect(() => {
     const shouldLoadMore = shouldPrefetch({
@@ -225,48 +328,37 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       threshold: 3,
     });
 
-    if (!shouldLoadMore || isFetchingRef.current) {
+    if (!shouldLoadMore) {
       return;
     }
 
-    const userId = userIdRef.current;
+    requestRefill();
+  }, [index, playlist.length, requestRefill]);
 
+  useEffect(() => {
     if (!userId) {
       return;
     }
 
-    isFetchingRef.current = true;
+    const minTracks = 2;
 
-    const knownTrackIds = playlist.map((item) => item.id);
+    const intervalId = window.setInterval(() => {
+      if (
+        shouldRetryRefill({
+          total: playlist.length,
+          min: minTracks,
+          isFetching: isFetchingRef.current,
+          lastAttemptAt: lastRefillAttemptAtRef.current,
+          now: Date.now(),
+          retryAfterMs: refillDelayRef.current,
+        })
+      ) {
+        requestRefill();
+      }
+    }, 1000);
 
-    fetch("/api/playlist", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-noctua-user-id": userId,
-      },
-      body: JSON.stringify({ knownTrackIds, limit: 8 }),
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          return [];
-        }
-
-        const payload = (await response.json()) as { tracks?: Track[] };
-        return Array.isArray(payload.tracks) ? payload.tracks : [];
-      })
-      .then((nextTracks) => {
-        if (nextTracks.length === 0) {
-          return;
-        }
-
-        setPlaylist((current) => mergeTracks(current, nextTracks));
-      })
-      .catch(() => {})
-      .finally(() => {
-        isFetchingRef.current = false;
-      });
-  }, [index, playlist]);
+    return () => window.clearInterval(intervalId);
+  }, [playlist.length, requestRefill, userId]);
 
   useEffect(() => {
     if (!sleepMinutes) {
@@ -312,18 +404,28 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       }
 
       if (action === "next") {
-        if (canNavigate && isPlaying) {
-          setShouldAutoplay(true);
-        }
-        setIndex((current) => getNextIndex(current, playlist.length));
+        setIndex((current) => {
+          const next = getNextIndexOrStay(current, playlist.length);
+
+          if (next !== current && canNavigate && isPlaying) {
+            setShouldAutoplay(true);
+          }
+
+          return next;
+        });
         return;
       }
 
       if (action === "prev") {
-        if (canNavigate && isPlaying) {
-          setShouldAutoplay(true);
-        }
-        setIndex((current) => getPreviousIndex(current, playlist.length));
+        setIndex((current) => {
+          const prev = getPreviousIndexOrStay(current, playlist.length);
+
+          if (prev !== current && canNavigate && isPlaying) {
+            setShouldAutoplay(true);
+          }
+
+          return prev;
+        });
         return;
       }
 
@@ -376,6 +478,7 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       {isFocusMode ? null : (
         <TrackInfoPanel
           isBuffering={isBuffering}
+          isRecycled={isRecycled}
           playbackStatus={playbackStatus}
           track={track}
           upcomingTracks={upcomingTracks}
@@ -401,19 +504,27 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
           isPlaying={isPlaying}
           isRandomBackground={isRandomBackground}
           onBack={() => {
-            if (canNavigate && isPlaying) {
-              setShouldAutoplay(true);
-            }
+            setIndex((current) => {
+              const prev = getPreviousIndexOrStay(current, playlist.length);
 
-            setIndex((current) => getPreviousIndex(current, playlist.length));
+              if (prev !== current && canNavigate && isPlaying) {
+                setShouldAutoplay(true);
+              }
+
+              return prev;
+            });
           }}
           onFocus={() => setIsFocusMode((current) => !current)}
           onForward={() => {
-            if (canNavigate && isPlaying) {
-              setShouldAutoplay(true);
-            }
+            setIndex((current) => {
+              const next = getNextIndexOrStay(current, playlist.length);
 
-            setIndex((current) => getNextIndex(current, playlist.length));
+              if (next !== current && canNavigate && isPlaying) {
+                setShouldAutoplay(true);
+              }
+
+              return next;
+            });
           }}
           onStop={() => {
             setShouldAutoplay(false);

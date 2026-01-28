@@ -5,18 +5,20 @@ import { getPlaybackStatusLabel, type PlaybackStatus } from "@/music/ui/playback
 
 export function TrackInfoPanel({
   isBuffering,
+  isRecycled,
   playbackStatus,
   track,
   upcomingTracks,
 }: {
   isBuffering: boolean;
+  isRecycled: boolean;
   playbackStatus: PlaybackStatus;
   track: Track;
   upcomingTracks: Track[];
 }) {
   return (
     <div className="-translate-x-1/2 absolute top-4 left-1/2 z-10 flex w-[min(92vw,360px)] flex-col items-stretch gap-3 text-content-emphasis sm:top-8 sm:right-8 sm:left-auto sm:w-auto sm:translate-x-0 sm:items-end">
-      <NowPlayingCard isBuffering={isBuffering} playbackStatus={playbackStatus} track={track} />
+      <NowPlayingCard isBuffering={isBuffering} isRecycled={isRecycled} playbackStatus={playbackStatus} track={track} />
       {upcomingTracks.length > 0 ? <UpcomingTracksList tracks={upcomingTracks} /> : null}
     </div>
   );
@@ -24,10 +26,12 @@ export function TrackInfoPanel({
 
 function NowPlayingCard({
   isBuffering,
+  isRecycled,
   playbackStatus,
   track,
 }: {
   isBuffering: boolean;
+  isRecycled: boolean;
   playbackStatus: PlaybackStatus;
   track: Track;
 }) {
@@ -47,9 +51,14 @@ function NowPlayingCard({
         </div>
       )}
       <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
-        <span className="text-content-muted text-xs uppercase tracking-[0.05em]">
-          {isBuffering ? "Buffering" : getPlaybackStatusLabel(playbackStatus)}
-        </span>
+        <div className="flex items-center gap-2 text-content-muted text-xs uppercase tracking-[0.05em] sm:justify-end">
+          <span>{isBuffering ? "Buffering" : getPlaybackStatusLabel(playbackStatus)}</span>
+          {isRecycled ? (
+            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-content-muted/70">
+              Mix expanded
+            </span>
+          ) : null}
+        </div>
         <span className="font-medium text-sm">{track.title}</span>
         <span className="text-content-muted text-xs">{track.artist}</span>
       </div>

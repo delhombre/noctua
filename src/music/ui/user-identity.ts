@@ -23,3 +23,23 @@ export const getOrCreateUserId = (
   storage.setItem(key, next);
   return next;
 };
+
+export type ResolveUserIdOptions = {
+  generate?: () => string;
+  key?: string;
+};
+
+export const resolveUserId = (
+  storage: StorageLike,
+  current: string | null,
+  setUserId: (id: string) => void,
+  options: ResolveUserIdOptions = {}
+): string => {
+  if (current) {
+    return current;
+  }
+
+  const next = getOrCreateUserId(storage, options.generate ?? defaultGenerator, options.key ?? defaultKey);
+  setUserId(next);
+  return next;
+};

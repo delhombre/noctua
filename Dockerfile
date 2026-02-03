@@ -1,47 +1,46 @@
 ARG PNPM_VERSION=10.28.0
+ARG TURBO_VERSION=2.8.2
 
 # Build stage
 FROM node:22-alpine AS base
 
-# Install dependencies only when needed
-FROM base AS deps
-ARG PNPM_VERSION
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# Install pnpm
 RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
 ENV PNPM_STORE_PATH=/pnpm/store
 RUN pnpm config set store-dir ${PNPM_STORE_PATH}
 
-# Copy workspace files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY apps/noctua/package.json ./apps/noctua/
-COPY packages/ui/package.json ./packages/ui/
-COPY packages/utils/package.json ./packages/utils/
-COPY packages/tsconfig/package.json ./packages/tsconfig/
+FROM base AS pruner
+ARG TURBO_VERSION
 
-# Install only noctua + its workspace deps
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --filter noctua... --frozen-lockfile
+COPY . .
+RUN pnpm dlx turbo@${TURBO_VERSION} prune --scope=noctua --docker
+
+FROM base AS deps
+
+COPY --from=pruner /app/out/json/ ./
+COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
+
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Builder stage
 FROM base AS builder
-ARG PNPM_VERSION
-WORKDIR /app
-
-RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/noctua/node_modules ./apps/noctua/node_modules
-COPY --from=deps /app/packages ./packages
-
-# Copy source code
-COPY . .
+COPY --from=pruner /app/out/full/ ./
 
 # Build the app
 ARG SKIP_ENV_VALIDATION=true
+ARG TURBO_API
+ARG TURBO_TEAM
 ENV SKIP_ENV_VALIDATION=${SKIP_ENV_VALIDATION}
-RUN pnpm turbo run build --filter=noctua
+ENV TURBO_API=${TURBO_API}
+ENV TURBO_TEAM=${TURBO_TEAM}
+ENV TURBO_CACHE_DIR=/turbo
+RUN --mount=type=cache,id=turbo-cache,target=/turbo \
+  --mount=type=secret,id=turbo_token,required=false \
+  sh -c 'export TURBO_TOKEN=$(cat /run/secrets/turbo_token 2>/dev/null || true); pnpm turbo run build --filter=noctua'
 
 # Production stage
 FROM base AS runner

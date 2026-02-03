@@ -4,6 +4,8 @@ ARG TURBO_VERSION=2.8.2
 # Build stage
 FROM node:22-alpine AS base
 
+ARG PNPM_VERSION
+
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 

@@ -17,7 +17,7 @@ export function TrackInfoPanel({
   upcomingTracks: Track[];
 }) {
   return (
-    <div className="-translate-x-1/2 absolute top-4 left-1/2 z-10 flex w-[min(92vw,360px)] flex-col items-stretch gap-3 text-content-emphasis sm:top-8 sm:right-8 sm:left-auto sm:w-auto sm:translate-x-0 sm:items-end">
+    <div className="absolute top-4 left-1/2 z-10 flex w-[min(92vw,360px)] -translate-x-1/2 flex-col items-stretch gap-3 text-content-emphasis sm:top-8 sm:right-8 sm:left-auto sm:w-auto sm:translate-x-0 sm:items-end">
       <NowPlayingCard isBuffering={isBuffering} isRecycled={isRecycled} playbackStatus={playbackStatus} track={track} />
       {upcomingTracks.length > 0 ? <UpcomingTracksList tracks={upcomingTracks} /> : null}
     </div>

@@ -37,7 +37,7 @@ export const Color4Background = ({ seed, isActive }: { seed: number; isActive: b
   return (
     <div
       aria-hidden
-      className="color4bg -z-10 pointer-events-none absolute inset-0 transition-opacity duration-700"
+      className="color4bg pointer-events-none absolute inset-0 -z-10 transition-opacity duration-700"
       style={style}
     />
   );

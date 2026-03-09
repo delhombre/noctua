@@ -1,13 +1,13 @@
 export type ShortcutAction = "toggle-play" | "next" | "prev" | "mute" | "focus" | "sleep" | null;
 
-export type ShortcutInput = {
-  key: string;
+export interface ShortcutInput {
   altKey?: boolean;
   ctrlKey?: boolean;
+  key: string;
   metaKey?: boolean;
   shiftKey?: boolean;
   targetTag?: string;
-};
+}
 
 const isEditableTarget = (tag?: string) => {
   if (!tag) {

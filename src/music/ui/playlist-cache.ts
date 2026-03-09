@@ -1,12 +1,12 @@
 import type { Track } from "@/music/domain/track";
 import type { PlaylistResponse } from "@/music/ui/playlist-response";
 
-export type PlaylistCacheKeyInput = {
-  userId: string;
-  tags: string[];
-  limit: number;
+export interface PlaylistCacheKeyInput {
   knownTrackIds: string[];
-};
+  limit: number;
+  tags: string[];
+  userId: string;
+}
 
 const normalizeList = (values: string[]) =>
   values

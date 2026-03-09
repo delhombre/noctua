@@ -1,11 +1,11 @@
 import type { MusicCatalog } from "@/music/application/ports/music-catalog";
 import type { Track } from "@/music/domain/track";
 
-export type ListFeaturedTracksInput = {
-  tags: string[];
+export interface ListFeaturedTracksInput {
   limit: number;
   shuffle?: boolean;
-};
+  tags: string[];
+}
 
 export type RandomSource = () => number;
 

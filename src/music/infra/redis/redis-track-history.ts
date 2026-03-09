@@ -1,10 +1,10 @@
 import type { UserTrackHistory } from "@/music/application/ports/user-track-history";
 import { getRedisClient } from "@/music/infra/redis/redis-client";
 
-export type RedisTrackHistoryOptions = {
+export interface RedisTrackHistoryOptions {
   prefix?: string;
   ttlSeconds?: number;
-};
+}
 
 const defaultPrefix = "noctua:user";
 const defaultTtlSeconds = 60 * 60 * 24 * 30;

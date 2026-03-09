@@ -1,11 +1,11 @@
-export type AudioLike = {
-  src: string;
+export interface AudioLike {
   currentTime: number;
-  muted: boolean;
-  play: () => Promise<void> | void;
-  pause: () => void;
   load?: () => void;
-};
+  muted: boolean;
+  pause: () => void;
+  play: () => Promise<void> | void;
+  src: string;
+}
 
 export const createAudioPlayer = (_audio: AudioLike) => ({
   setSource: (source: string, options: { autoplay: boolean }) => {

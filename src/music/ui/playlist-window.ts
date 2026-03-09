@@ -1,15 +1,15 @@
 import type { Track } from "@/music/domain/track";
 
-export type PlaylistWindowInput = {
-  playlist: Track[];
+export interface PlaylistWindowInput {
   index: number;
   keepHistory: number;
-};
-
-export type PlaylistWindowResult = {
   playlist: Track[];
+}
+
+export interface PlaylistWindowResult {
   index: number;
-};
+  playlist: Track[];
+}
 
 export const trimPlaylistWindow = ({ playlist, index, keepHistory }: PlaylistWindowInput): PlaylistWindowResult => {
   if (playlist.length === 0) {

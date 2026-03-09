@@ -2,10 +2,10 @@ import type { UserTrackQueue } from "@/music/application/ports/user-track-queue"
 import type { Track } from "@/music/domain/track";
 import { getRedisClient } from "@/music/infra/redis/redis-client";
 
-export type RedisTrackQueueOptions = {
+export interface RedisTrackQueueOptions {
   prefix?: string;
   ttlSeconds?: number;
-};
+}
 
 const defaultPrefix = "noctua:user";
 const defaultTtlSeconds = 60 * 60 * 24 * 7;

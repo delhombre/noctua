@@ -16,23 +16,23 @@
     "@craft/ui": "workspace:*",
     "@craft/utils": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.10",
-    "ioredis": "^5.7.0",
-    "motion": "^12.26.1",
-    "next": "16.1.5",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "zod": "^4.3.5"
+    "ioredis": "^5.10.0",
+    "motion": "^12.35.2",
+    "next": "16.1.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.3.2",
+    "@biomejs/biome": "2.4.6",
     "@craft/tsconfig": "workspace:*",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@tailwindcss/postcss": "^4.2.1",
+    "@types/node": "^25.4.0",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",
     "sharp": "^0.34.5",
-    "tailwindcss": "^4",
-    "typescript": "5.9.2",
-    "vitest": "^3.2.4"
+    "tailwindcss": "^4.2.1",
+    "typescript": "5.9.3",
+    "vitest": "^4.0.18"
   }
 }

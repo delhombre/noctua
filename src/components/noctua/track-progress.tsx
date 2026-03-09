@@ -41,7 +41,7 @@ export function TrackProgress({
   const formattedDuration = duration > 0 ? formatTime(duration) : "—:—";
 
   return (
-    <div className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+78px)] left-1/2 z-10 w-[min(86vw,420px)] sm:bottom-24">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+78px)] left-1/2 z-10 w-[min(86vw,420px)] -translate-x-1/2 sm:bottom-24">
       <div className="relative">
         <div
           aria-label="Track progress"
@@ -93,7 +93,7 @@ export function TrackProgress({
               scale: isPlaying ? 1 : 0.9,
               opacity: duration > 0 ? 1 : 0.4,
             }}
-            className="-translate-y-1/2 absolute top-1/2 size-2 rounded-full bg-content-emphasis shadow-[0_0_12px_rgba(255,255,255,0.65)]"
+            className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-content-emphasis shadow-[0_0_12px_rgba(255,255,255,0.65)]"
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
           />
           <div className="pointer-events-none absolute inset-0 rounded-full bg-linear-to-r from-transparent via-white/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />

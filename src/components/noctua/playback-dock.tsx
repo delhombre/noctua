@@ -30,7 +30,7 @@ export function PlaybackDock({
   onToggleRandomBackground: () => void;
 }) {
   return (
-    <div className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex items-center gap-1.5 rounded-full border border-white/5 bg-bg-subtle/70 px-2.5 py-2 text-content-emphasis shadow-lg backdrop-blur sm:bottom-6 sm:gap-2 sm:px-3">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/5 bg-bg-subtle/70 px-2.5 py-2 text-content-emphasis shadow-lg backdrop-blur sm:bottom-6 sm:gap-2 sm:px-3">
       <motion.button
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
         disabled={!canNavigate}
@@ -90,7 +90,7 @@ export function PlaybackDock({
       >
         <SleepGlyph isActive={sleepMinutes !== null} />
         {sleepMinutes ? (
-          <span className="-top-1 -right-1 absolute inline-flex min-w-[26px] items-center justify-center rounded-full bg-bg-subtle/80 px-1.5 py-0.5 font-semibold text-[9px] text-content-emphasis/80 shadow-[0_0_8px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
+          <span className="absolute -top-1 -right-1 inline-flex min-w-[26px] items-center justify-center rounded-full bg-bg-subtle/80 px-1.5 py-0.5 font-semibold text-[9px] text-content-emphasis/80 shadow-[0_0_8px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
             {sleepMinutes}m
           </span>
         ) : null}
@@ -212,7 +212,7 @@ function SleepGlyph({ isActive }: { isActive: boolean }) {
   return (
     <svg
       aria-hidden="true"
-      className="group-hover:-translate-y-0.5 size-3.5 transition-transform duration-300 ease-out group-hover:rotate-6 sm:size-4"
+      className="size-3.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:rotate-6 sm:size-4"
       viewBox="0 0 24 24"
     >
       <path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5A7 7 0 0 1 14.5 3.5z" fill="currentColor" opacity={isActive ? 1 : 0.85} />

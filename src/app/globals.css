@@ -15,30 +15,31 @@
   }
 
   .color4bg {
+    overflow: hidden;
     background-image:
       radial-gradient(60% 60% at 20% 20%, var(--c1), transparent 65%),
       radial-gradient(55% 55% at 80% 25%, var(--c2), transparent 60%),
       radial-gradient(60% 60% at 30% 80%, var(--c3), transparent 60%),
       radial-gradient(50% 50% at 70% 70%, var(--c4), transparent 60%),
       radial-gradient(45% 45% at 55% 40%, var(--c5), transparent 55%);
-    background-size: 140% 140%;
     background-position:
       10% 20%,
       80% 30%,
       30% 80%,
       70% 70%,
       55% 40%;
+    background-size: 140% 140%;
     background-blend-mode: screen;
     isolation: isolate;
-    overflow: hidden;
     filter: saturate(1.25) blur(2px);
     animation: color4bg-shift 26s ease-in-out infinite alternate;
   }
 
   .color4bg::before {
-    content: "";
     position: absolute;
     inset: -25%;
+    pointer-events: none;
+    content: "";
     background-image:
       radial-gradient(120% 60% at 0% 50%, var(--c2), transparent 62%),
       radial-gradient(120% 60% at 100% 50%, var(--c3), transparent 62%),
@@ -48,13 +49,13 @@
     filter: blur(26px);
     transform: translate3d(0, 0, 0);
     animation: color4bg-wave 14s ease-in-out infinite;
-    pointer-events: none;
   }
 
   .color4bg::after {
-    content: "";
     position: absolute;
     inset: 0;
+    pointer-events: none;
+    content: "";
     background-image:
       radial-gradient(
         circle at center,
@@ -67,7 +68,6 @@
       180px 180px;
     mix-blend-mode: soft-light;
     opacity: 0.4;
-    pointer-events: none;
   }
 }
 

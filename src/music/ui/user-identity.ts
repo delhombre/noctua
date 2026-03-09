@@ -1,7 +1,7 @@
-export type StorageLike = {
+export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
-};
+}
 
 const defaultKey = "noctua-user-id";
 
@@ -24,10 +24,10 @@ export const getOrCreateUserId = (
   return next;
 };
 
-export type ResolveUserIdOptions = {
+export interface ResolveUserIdOptions {
   generate?: () => string;
   key?: string;
-};
+}
 
 export const resolveUserId = (
   storage: StorageLike,

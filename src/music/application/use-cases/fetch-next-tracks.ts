@@ -4,19 +4,19 @@ import type { UserTrackHistory } from "@/music/application/ports/user-track-hist
 import type { UserTrackQueue } from "@/music/application/ports/user-track-queue";
 import type { Track } from "@/music/domain/track";
 
-export type FetchNextTracksInput = {
-  userId: string;
-  tags: string[];
-  limit: number;
+export interface FetchNextTracksInput {
   batchSize?: number;
-};
+  limit: number;
+  tags: string[];
+  userId: string;
+}
 
-export type FetchNextTracksDeps = {
+export interface FetchNextTracksDeps {
   catalog: MusicCatalog;
-  queue: UserTrackQueue;
-  history: UserTrackHistory;
   cursor?: UserTrackCursor;
-};
+  history: UserTrackHistory;
+  queue: UserTrackQueue;
+}
 
 const filterUnseen = (tracks: Track[], seen: Set<string>): Track[] => tracks.filter((track) => !seen.has(track.id));
 

@@ -1,9 +1,9 @@
 import type { Track } from "@/music/domain/track";
 
-export type PlaylistResponse = {
-  tracks: Track[];
+export interface PlaylistResponse {
   recycled: boolean;
-};
+  tracks: Track[];
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 

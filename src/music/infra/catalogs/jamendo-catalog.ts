@@ -1,23 +1,23 @@
 import type { MusicCatalogQuery } from "@/music/application/ports/music-catalog";
 import type { Track } from "@/music/domain/track";
 
-export type JamendoTrack = {
-  id: string;
-  name: string;
+export interface JamendoTrack {
   artist_name: string;
   audio: string;
-  image?: string;
   duration?: string | number;
-};
+  id: string;
+  image?: string;
+  name: string;
+}
 
-export type JamendoCatalogOptions = {
+export interface JamendoCatalogOptions {
   clientId: string;
   fetcher?: typeof fetch;
-};
+}
 
-type JamendoTracksResponse = {
+interface JamendoTracksResponse {
   results: JamendoTrack[];
-};
+}
 
 const toDurationSeconds = (duration?: string | number): number | undefined => {
   if (typeof duration === "number" && Number.isFinite(duration)) {

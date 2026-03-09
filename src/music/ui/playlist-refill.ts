@@ -1,11 +1,11 @@
-export type RefillRetryInput = {
-  total: number;
-  min: number;
+export interface RefillRetryInput {
   isFetching: boolean;
   lastAttemptAt: number;
+  min: number;
   now: number;
   retryAfterMs: number;
-};
+  total: number;
+}
 
 export const shouldRetryRefill = ({
   total,
@@ -26,23 +26,23 @@ export const shouldRetryRefill = ({
   return now - lastAttemptAt >= retryAfterMs;
 };
 
-export type RefillMergeInput<T extends { id: string }> = {
-  primary: { tracks: T[]; recycled: boolean };
+export interface RefillMergeInput<T extends { id: string }> {
   expanded?: { tracks: T[]; recycled: boolean };
   limit: number;
-};
+  primary: { tracks: T[]; recycled: boolean };
+}
 
-export type RefillMergeResult<T extends { id: string }> = {
-  tracks: T[];
+export interface RefillMergeResult<T extends { id: string }> {
   recycled: boolean;
-};
+  tracks: T[];
+}
 
-export type RefillBackoffInput = {
-  currentDelayMs: number;
+export interface RefillBackoffInput {
   baseDelayMs: number;
+  currentDelayMs: number;
   maxDelayMs: number;
   shouldBackoff: boolean;
-};
+}
 
 export const getNextRefillDelay = (input: RefillBackoffInput): number => {
   const base = Math.max(0, Math.floor(input.baseDelayMs));

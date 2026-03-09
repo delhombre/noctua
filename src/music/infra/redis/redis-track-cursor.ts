@@ -1,10 +1,10 @@
 import type { UserTrackCursor } from "@/music/application/ports/user-track-cursor";
 import { getRedisClient } from "@/music/infra/redis/redis-client";
 
-export type RedisTrackCursorOptions = {
+export interface RedisTrackCursorOptions {
   prefix?: string;
   ttlSeconds?: number;
-};
+}
 
 const defaultPrefix = "noctua:user";
 const defaultTtlSeconds = 60 * 60 * 24 * 7;

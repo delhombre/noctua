@@ -1,10 +1,10 @@
 export type TrackId = string;
 
-export type Track = {
-  id: TrackId;
-  title: string;
+export interface Track {
   artist: string;
-  streamUrl: string;
-  imageUrl?: string;
   durationSeconds?: number;
-};
+  id: TrackId;
+  imageUrl?: string;
+  streamUrl: string;
+  title: string;
+}

@@ -1,10 +1,10 @@
 import type { Track } from "@/music/domain/track";
 
-export type PrefetchInput = {
+export interface PrefetchInput {
   currentIndex: number;
-  total: number;
   threshold: number;
-};
+  total: number;
+}
 
 export const shouldPrefetch = ({ currentIndex, total, threshold }: PrefetchInput): boolean => {
   if (total <= 0) {

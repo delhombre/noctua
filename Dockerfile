@@ -2,7 +2,7 @@ ARG PNPM_VERSION=10.28.0
 ARG TURBO_VERSION=2.8.2
 
 # Build stage
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 
 ARG PNPM_VERSION
 

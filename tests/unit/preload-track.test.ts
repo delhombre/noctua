@@ -3,10 +3,10 @@ import { getPreloadTrack } from "@/music/domain/preload-track";
 
 const createTrack = (id: string) =>
   ({
-    id,
-    title: `Track ${id}`,
     artist: "Noctua",
+    id,
     streamUrl: `https://example.com/${id}.mp3`,
+    title: `Track ${id}`,
   }) as const;
 
 describe("getPreloadTrack", () => {

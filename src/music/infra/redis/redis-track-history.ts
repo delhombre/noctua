@@ -16,11 +16,6 @@ export const createRedisTrackHistory = (options: RedisTrackHistoryOptions = {}):
   const ttlSeconds = options.ttlSeconds ?? defaultTtlSeconds;
 
   return {
-    getSeenTrackIds: async (userId) => {
-      const redis = getRedisClient();
-      const ids = await redis.smembers(toHistoryKey(prefix, userId));
-      return new Set(ids);
-    },
     addSeen: async (userId, trackIds) => {
       const ids = trackIds.filter((id) => id.length > 0);
 
@@ -34,6 +29,11 @@ export const createRedisTrackHistory = (options: RedisTrackHistoryOptions = {}):
       pipeline.sadd(key, ...ids);
       pipeline.expire(key, ttlSeconds);
       await pipeline.exec();
+    },
+    getSeenTrackIds: async (userId) => {
+      const redis = getRedisClient();
+      const ids = await redis.smembers(toHistoryKey(prefix, userId));
+      return new Set(ids);
     },
   };
 };

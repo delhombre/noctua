@@ -25,8 +25,8 @@ describe("createJamendoCatalog", () => {
     const catalog = createJamendoCatalog(options);
 
     await catalog.listTracks({
-      tags: ["relaxation", "ambient"],
       limit: 2,
+      tags: ["relaxation", "ambient"],
     });
 
     const url = new URL(requestedUrl);
@@ -45,12 +45,12 @@ describe("createJamendoCatalog", () => {
           JSON.stringify({
             results: [
               {
-                id: "88",
-                name: "Slow Tide",
                 artist_name: "Noctua",
                 audio: "https://example.com/slow-tide.mp3",
-                image: "https://example.com/slow-tide.jpg",
                 duration: "201",
+                id: "88",
+                image: "https://example.com/slow-tide.jpg",
+                name: "Slow Tide",
               },
             ],
           }),
@@ -64,18 +64,18 @@ describe("createJamendoCatalog", () => {
     });
 
     const tracks = await catalog.listTracks({
-      tags: ["relaxation"],
       limit: 1,
+      tags: ["relaxation"],
     });
 
     expect(tracks).toEqual([
       {
-        id: "88",
-        title: "Slow Tide",
         artist: "Noctua",
-        streamUrl: "https://example.com/slow-tide.mp3",
-        imageUrl: "https://example.com/slow-tide.jpg",
         durationSeconds: 201,
+        id: "88",
+        imageUrl: "https://example.com/slow-tide.jpg",
+        streamUrl: "https://example.com/slow-tide.mp3",
+        title: "Slow Tide",
       },
     ]);
   });

@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  reactCompiler: true,
   experimental: {
     // TypeScript 7 is the native compiler and ships no JavaScript compiler API,
     // which is what `next build` loads by default. This makes it shell out to
@@ -14,11 +12,13 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: "https",
         hostname: "usercontent.jamendo.com",
+        protocol: "https",
       },
     ],
   },
+  output: "standalone",
+  reactCompiler: true,
 };
 
 export default nextConfig;

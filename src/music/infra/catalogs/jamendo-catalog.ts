@@ -31,17 +31,15 @@ const toDurationSeconds = (duration?: string | number): number | undefined => {
       return parsed;
     }
   }
-
-  return;
 };
 
 export const mapJamendoTrack = (track: JamendoTrack): Track => ({
-  id: track.id,
-  title: track.name,
   artist: track.artist_name,
-  streamUrl: track.audio,
-  imageUrl: track.image,
   durationSeconds: toDurationSeconds(track.duration),
+  id: track.id,
+  imageUrl: track.image,
+  streamUrl: track.audio,
+  title: track.name,
 });
 
 export const createJamendoCatalog = (options: JamendoCatalogOptions) => {

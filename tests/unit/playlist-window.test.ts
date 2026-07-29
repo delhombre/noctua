@@ -3,10 +3,10 @@ import type { Track } from "@/music/domain/track";
 import { trimPlaylistWindow } from "@/music/ui/playlist-window";
 
 const createTrack = (id: string): Track => ({
-  id,
-  title: id,
   artist: "Noctua",
+  id,
   streamUrl: `https://example.com/${id}.mp3`,
+  title: id,
 });
 
 describe("trimPlaylistWindow", () => {
@@ -14,9 +14,9 @@ describe("trimPlaylistWindow", () => {
     const playlist = ["a", "b", "c", "d", "e"].map(createTrack);
 
     const result = trimPlaylistWindow({
-      playlist,
       index: 4,
       keepHistory: 1,
+      playlist,
     });
 
     expect(result.playlist.map((track) => track.id)).toEqual(["d", "e"]);

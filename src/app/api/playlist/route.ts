@@ -17,8 +17,8 @@ import { parsePlaylistResponse } from "@/music/ui/playlist-response";
 import { expandTags } from "@/music/ui/tag-expansion";
 
 const requestSchema = z.object({
-  limit: z.coerce.number().int().min(1).max(50).optional(),
   knownTrackIds: z.array(z.string()).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
 });
 
 export async function POST(request: Request) {
@@ -59,10 +59,10 @@ export async function POST(request: Request) {
 
   if (cacheTtlSeconds > 0) {
     const cacheKey = buildPlaylistCacheKey({
-      userId,
-      tags,
-      limit,
       knownTrackIds,
+      limit,
+      tags,
+      userId,
     });
     const cached = await getRedisClient().get(cacheKey);
 
@@ -72,13 +72,13 @@ export async function POST(request: Request) {
         if (shouldUseCachedPlaylist(parsed, knownTrackIds)) {
           cacheHit = true;
           logInfo("playlist-cache-hit", {
-            userId,
-            limit,
-            known: knownTrackIds.length,
-            returned: parsed.tracks.length,
-            recycled: parsed.recycled,
             cacheHit: true,
             durationMs: Date.now() - startedAt,
+            known: knownTrackIds.length,
+            limit,
+            recycled: parsed.recycled,
+            returned: parsed.tracks.length,
+            userId,
           });
           return NextResponse.json(parsed);
         }
@@ -91,14 +91,14 @@ export async function POST(request: Request) {
   const primaryResult = await fetchNextTracksWithMeta(
     {
       catalog: primaryCatalog,
-      queue,
-      history,
       cursor,
+      history,
+      queue,
     },
     {
-      userId,
-      tags,
       limit,
+      tags,
+      userId,
     }
   );
 
@@ -115,14 +115,14 @@ export async function POST(request: Request) {
         expandedResult = await fetchNextTracksWithMeta(
           {
             catalog: primaryCatalog,
-            queue,
-            history,
             cursor,
+            history,
+            queue,
           },
           {
-            userId,
-            tags: expandedTags,
             limit: expandedLimit,
+            tags: expandedTags,
+            userId,
           }
         );
       }
@@ -130,30 +130,30 @@ export async function POST(request: Request) {
   }
 
   const combined = combineRefillResults({
-    primary: primaryResult,
     expanded: expandedResult,
     limit,
+    primary: primaryResult,
   });
 
   if (cacheTtlSeconds > 0) {
     const cacheKey = buildPlaylistCacheKey({
-      userId,
-      tags,
-      limit,
       knownTrackIds,
+      limit,
+      tags,
+      userId,
     });
     await getRedisClient().setex(cacheKey, cacheTtlSeconds, JSON.stringify(combined));
   }
 
   logInfo("playlist-generated", {
-    userId,
-    limit,
-    known: knownTrackIds.length,
-    returned: combined.tracks.length,
-    recycled: combined.recycled,
-    expandedUsed: Boolean(expandedResult),
     cacheHit,
     durationMs: Date.now() - startedAt,
+    expandedUsed: Boolean(expandedResult),
+    known: knownTrackIds.length,
+    limit,
+    recycled: combined.recycled,
+    returned: combined.tracks.length,
+    userId,
   });
 
   return NextResponse.json(combined);

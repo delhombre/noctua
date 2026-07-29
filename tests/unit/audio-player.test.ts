@@ -7,12 +7,12 @@ describe("createAudioPlayer", () => {
     const play = vi.fn();
     const load = vi.fn();
     const audio = {
-      src: "https://example.com/old.mp3",
       currentTime: 12,
+      load,
       muted: false,
       pause,
       play,
-      load,
+      src: "https://example.com/old.mp3",
     };
 
     const player = createAudioPlayer(audio);

@@ -6,22 +6,22 @@ import { fetchNextTracksWithMeta } from "@/music/application/use-cases/fetch-nex
 import type { Track } from "@/music/domain/track";
 
 const createTrack = (id: string): Track => ({
-  id,
-  title: `Track ${id}`,
   artist: "Noctua",
+  id,
   streamUrl: `https://example.com/${id}.mp3`,
+  title: `Track ${id}`,
 });
 
 const createQueue = (initial: Track[] = []) => {
   const items = [...initial];
 
   const queue: UserTrackQueue = {
-    getLength: (_userId) => Promise.resolve(items.length),
+    dequeue: (_userId, count) => Promise.resolve(items.splice(0, count)),
     enqueue: (_userId, tracks) => {
       items.push(...tracks);
       return Promise.resolve();
     },
-    dequeue: (_userId, count) => Promise.resolve(items.splice(0, count)),
+    getLength: (_userId) => Promise.resolve(items.length),
   };
 
   return { items, queue };
@@ -31,7 +31,6 @@ const createHistory = (initial: string[] = []) => {
   const seen = new Set(initial);
 
   const history: UserTrackHistory = {
-    getSeenTrackIds: () => Promise.resolve(new Set(seen)),
     addSeen: (_userId, trackIds) => {
       for (const id of trackIds) {
         seen.add(id);
@@ -39,9 +38,10 @@ const createHistory = (initial: string[] = []) => {
 
       return Promise.resolve();
     },
+    getSeenTrackIds: () => Promise.resolve(new Set(seen)),
   };
 
-  return { seen, history };
+  return { history, seen };
 };
 
 describe("fetchNextTracksWithMeta", () => {
@@ -55,14 +55,14 @@ describe("fetchNextTracksWithMeta", () => {
     const result = await fetchNextTracksWithMeta(
       {
         catalog,
-        queue,
         history,
+        queue,
       },
       {
-        userId: "user-1",
-        tags: ["ambient"],
-        limit: 2,
         batchSize: 2,
+        limit: 2,
+        tags: ["ambient"],
+        userId: "user-1",
       }
     );
 

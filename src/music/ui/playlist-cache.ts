@@ -8,11 +8,22 @@ export interface PlaylistCacheKeyInput {
   userId: string;
 }
 
+// The comparator is spelled out because this list feeds a cache-key hash, so the
+// order has to stay exactly what a bare .sort() produced: comparison by UTF-16
+// code unit. localeCompare would reorder under some locales and silently
+// invalidate every existing key.
+const compareByCodeUnit = (a: string, b: string) => {
+  if (a < b) {
+    return -1;
+  }
+  return a > b ? 1 : 0;
+};
+
 const normalizeList = (values: string[]) =>
   values
     .map((value) => value.trim())
     .filter((value) => value.length > 0)
-    .sort();
+    .sort(compareByCodeUnit);
 
 const hashValues = (values: string[]) => {
   let hash = 0;

@@ -38,12 +38,12 @@ export const fetchNextTracksWithMeta = async (
   if (queueLength < input.limit) {
     const seenIds = await history.getSeenTrackIds(input.userId);
     const offset = cursor ? await cursor.nextOffset(input.userId, batchSize) : undefined;
-    let fetched = await catalog.listTracks({ tags: input.tags, limit: batchSize, offset });
+    let fetched = await catalog.listTracks({ limit: batchSize, offset, tags: input.tags });
     let filtered = filterUnseen(fetched, seenIds);
 
     if (filtered.length === 0 && cursor) {
       await cursor.reset(input.userId);
-      fetched = await catalog.listTracks({ tags: input.tags, limit: batchSize, offset: 0 });
+      fetched = await catalog.listTracks({ limit: batchSize, offset: 0, tags: input.tags });
       filtered = filterUnseen(fetched, seenIds);
     }
 
@@ -67,5 +67,5 @@ export const fetchNextTracksWithMeta = async (
     );
   }
 
-  return { tracks, recycled };
+  return { recycled, tracks };
 };

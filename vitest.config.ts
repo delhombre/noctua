@@ -8,12 +8,12 @@ export default defineConfig({
   // two Next apps already declare this plugin for the same reason.
   plugins: [react()],
   test: {
-    globals: true,
-    environment: "node",
-    include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
       "@tests": path.resolve(import.meta.dirname, "./tests"),
     },
+    environment: "node",
+    globals: true,
+    include: ["tests/**/*.{test,spec}.{ts,tsx}"],
   },
 });

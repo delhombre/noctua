@@ -3,22 +3,22 @@ import type { Track } from "@/music/domain/track";
 
 export const localTracks: Track[] = [
   {
+    artist: "Noctua",
     id: "local-01",
-    title: "Noctua Session 01",
-    artist: "Noctua",
     streamUrl: "/audio/noctua-01.mp3",
+    title: "Noctua Session 01",
   },
   {
+    artist: "Noctua",
     id: "local-02",
-    title: "Noctua Session 02",
-    artist: "Noctua",
     streamUrl: "/audio/noctua-02.mp3",
+    title: "Noctua Session 02",
   },
   {
-    id: "local-03",
-    title: "Noctua Session 03",
     artist: "Noctua",
+    id: "local-03",
     streamUrl: "/audio/noctua-03.mp3",
+    title: "Noctua Session 03",
   },
 ];
 

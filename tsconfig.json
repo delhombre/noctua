@@ -2,7 +2,6 @@
   "extends": "@craft/tsconfig/nextjs.json",
   "compilerOptions": {
     "moduleResolution": "bundler",
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@craft/ui/*": ["../../packages/ui/src/*"],

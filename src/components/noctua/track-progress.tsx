@@ -80,7 +80,7 @@ export function TrackProgress({
           role="slider"
           tabIndex={0}
         >
-          <div className="relative h-[3px] w-full rounded-full bg-linear-to-r from-white/25 via-white/10 to-white/5 ring-1 ring-white/10 backdrop-blur-sm">
+          <div className="relative h-0.75 w-full rounded-full bg-linear-to-r from-white/25 via-white/10 to-white/5 ring-1 ring-white/10 backdrop-blur-sm">
             <motion.div
               animate={{ opacity: duration > 0 ? 1 : 0.35, width: progressPercent }}
               className="absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-content-emphasis/80 via-content-emphasis/60 to-content-emphasis/10 shadow-[0_0_16px_rgba(255,255,255,0.35)]"

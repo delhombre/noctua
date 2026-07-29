@@ -90,7 +90,7 @@ export function PlaybackDock({
       >
         <SleepGlyph isActive={sleepMinutes !== null} />
         {sleepMinutes ? (
-          <span className="absolute -top-1 -right-1 inline-flex min-w-[26px] items-center justify-center rounded-full bg-bg-subtle/80 px-1.5 py-0.5 font-semibold text-[9px] text-content-emphasis/80 shadow-[0_0_8px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
+          <span className="absolute -top-1 -right-1 inline-flex min-w-6.5 items-center justify-center rounded-full bg-bg-subtle/80 px-1.5 py-0.5 font-semibold text-[9px] text-content-emphasis/80 shadow-[0_0_8px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
             {sleepMinutes}m
           </span>
         ) : null}
@@ -139,7 +139,7 @@ function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
         >
           <path d="M9 6l6 6-6 6" />
         </svg>
-        <div className="absolute right-[5px] h-[2px] w-2 origin-right scale-x-0 rounded-[1px] bg-current transition-all duration-300 ease-out group-hover:right-[4px] group-hover:scale-x-100 sm:right-[6px] sm:w-2.5 sm:group-hover:right-[5px]" />
+        <div className="absolute right-1.25 h-0.5 w-2 origin-right scale-x-0 rounded-[1px] bg-current transition-all duration-300 ease-out group-hover:right-1 group-hover:scale-x-100 sm:right-1.5 sm:w-2.5 sm:group-hover:right-1.25" />
       </div>
     </div>
   );
@@ -191,7 +191,7 @@ function VolumeGlyph({ isMuted }: { isMuted: boolean }) {
         <div className="-rotate-45 overflow-hidden">
           <motion.div
             animate={{ scaleY: isMuted ? 1 : 0 }}
-            className="h-[18px] w-fit rounded-full"
+            className="h-4.5 w-fit rounded-full"
             style={{ transformOrigin: "top" }}
             transition={{
               duration: isMuted ? 0.18 : 0.08,

@@ -80,7 +80,7 @@ function UpcomingTrackCard({ track }: { track: Track }) {
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="flex min-w-[160px] items-center justify-between gap-2 rounded-xl border border-white/5 bg-bg-default/20 px-3 py-2 text-content-muted sm:min-w-0"
+      className="flex min-w-40 items-center justify-between gap-2 rounded-xl border border-white/5 bg-bg-default/20 px-3 py-2 text-content-muted sm:min-w-0"
       initial={{ opacity: 0, y: 8 }}
       layout
       transition={{ duration: 0.35, ease: "easeOut" }}

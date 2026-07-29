@@ -6,10 +6,10 @@ const makeCatalog = (ids: string[]): MusicCatalog => ({
   listTracks: () =>
     Promise.resolve(
       ids.map((id) => ({
-        id,
-        title: `Track ${id}`,
         artist: "Noctua",
+        id,
         streamUrl: `https://example.com/${id}.mp3`,
+        title: `Track ${id}`,
       }))
     ),
 });
@@ -20,9 +20,9 @@ describe("loadFeaturedTracks", () => {
     const fallback = makeCatalog(["fallback-1"]);
 
     const result = await loadFeaturedTracks(primary, fallback, {
-      tags: ["ambient"],
       limit: 1,
       shuffle: false,
+      tags: ["ambient"],
     });
 
     expect(result[0]?.id).toBe("primary-1");
@@ -33,9 +33,9 @@ describe("loadFeaturedTracks", () => {
     const fallback = makeCatalog(["fallback-1"]);
 
     const result = await loadFeaturedTracks(primary, fallback, {
-      tags: ["ambient"],
       limit: 1,
       shuffle: false,
+      tags: ["ambient"],
     });
 
     expect(result[0]?.id).toBe("fallback-1");

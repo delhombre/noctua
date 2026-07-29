@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getUpcomingTracks } from "@/music/domain/playlist";
 
 const tracks = [
-  { id: "t1", title: "One", artist: "Noctua", streamUrl: "one" },
-  { id: "t2", title: "Two", artist: "Noctua", streamUrl: "two" },
-  { id: "t3", title: "Three", artist: "Noctua", streamUrl: "three" },
+  { artist: "Noctua", id: "t1", streamUrl: "one", title: "One" },
+  { artist: "Noctua", id: "t2", streamUrl: "two", title: "Two" },
+  { artist: "Noctua", id: "t3", streamUrl: "three", title: "Three" },
 ];
 
 describe("getUpcomingTracks", () => {

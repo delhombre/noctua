@@ -82,19 +82,19 @@ export function TrackProgress({
         >
           <div className="relative h-[3px] w-full rounded-full bg-linear-to-r from-white/25 via-white/10 to-white/5 ring-1 ring-white/10 backdrop-blur-sm">
             <motion.div
-              animate={{ width: progressPercent, opacity: duration > 0 ? 1 : 0.35 }}
+              animate={{ opacity: duration > 0 ? 1 : 0.35, width: progressPercent }}
               className="absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-content-emphasis/80 via-content-emphasis/60 to-content-emphasis/10 shadow-[0_0_16px_rgba(255,255,255,0.35)]"
-              transition={{ type: "spring", stiffness: 120, damping: 20 }}
+              transition={{ damping: 20, stiffness: 120, type: "spring" }}
             />
           </div>
           <motion.div
             animate={{
               left: `calc(${progressPercent} - 4px)`,
-              scale: isPlaying ? 1 : 0.9,
               opacity: duration > 0 ? 1 : 0.4,
+              scale: isPlaying ? 1 : 0.9,
             }}
             className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-content-emphasis shadow-[0_0_12px_rgba(255,255,255,0.65)]"
-            transition={{ type: "spring", stiffness: 120, damping: 20 }}
+            transition={{ damping: 20, stiffness: 120, type: "spring" }}
           />
           <div className="pointer-events-none absolute inset-0 rounded-full bg-linear-to-r from-transparent via-white/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         </div>

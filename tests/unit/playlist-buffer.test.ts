@@ -3,19 +3,19 @@ import type { Track } from "@/music/domain/track";
 import { mergeTracks, shouldPrefetch } from "@/music/ui/playlist-buffer";
 
 const createTrack = (id: string): Track => ({
-  id,
-  title: `Track ${id}`,
   artist: "Noctua",
+  id,
   streamUrl: `https://example.com/${id}.mp3`,
+  title: `Track ${id}`,
 });
 
 describe("shouldPrefetch", () => {
   it("returns true when remaining tracks are below the threshold", () => {
-    expect(shouldPrefetch({ currentIndex: 6, total: 10, threshold: 3 })).toBe(true);
+    expect(shouldPrefetch({ currentIndex: 6, threshold: 3, total: 10 })).toBe(true);
   });
 
   it("returns false when there is enough buffer", () => {
-    expect(shouldPrefetch({ currentIndex: 3, total: 10, threshold: 3 })).toBe(false);
+    expect(shouldPrefetch({ currentIndex: 3, threshold: 3, total: 10 })).toBe(false);
   });
 });
 

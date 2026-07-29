@@ -13,21 +13,21 @@ export interface PlaylistWindowResult {
 
 export const trimPlaylistWindow = ({ playlist, index, keepHistory }: PlaylistWindowInput): PlaylistWindowResult => {
   if (playlist.length === 0) {
-    return { playlist, index: 0 };
+    return { index: 0, playlist };
   }
 
   const safeHistory = Math.max(0, Math.floor(keepHistory));
   const clampedIndex = Math.min(Math.max(0, Math.floor(index)), playlist.length - 1);
 
   if (clampedIndex <= safeHistory) {
-    return { playlist, index: clampedIndex };
+    return { index: clampedIndex, playlist };
   }
 
   const start = clampedIndex - safeHistory;
   const trimmed = playlist.slice(start);
 
   return {
-    playlist: trimmed,
     index: clampedIndex - start,
+    playlist: trimmed,
   };
 };

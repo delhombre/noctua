@@ -35,7 +35,7 @@ export function PlaybackDock({
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
         disabled={!canNavigate}
         onClick={onBack}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={canNavigate ? { scale: 1.04 } : undefined}
         whileTap={canNavigate ? { scale: 0.96 } : undefined}
@@ -46,7 +46,7 @@ export function PlaybackDock({
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed sm:size-10"
         disabled={!isPlaying}
         onClick={onStop}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={isPlaying ? { scale: 1.04 } : undefined}
         whileTap={isPlaying ? { scale: 0.96 } : undefined}
@@ -63,7 +63,7 @@ export function PlaybackDock({
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
         disabled={!canNavigate}
         onClick={onForward}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={canNavigate ? { scale: 1.04 } : undefined}
         whileTap={canNavigate ? { scale: 0.96 } : undefined}
@@ -73,7 +73,7 @@ export function PlaybackDock({
       <motion.button
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
         onClick={onToggleMute}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
@@ -83,7 +83,7 @@ export function PlaybackDock({
       <motion.button
         className="group relative flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
         onClick={onToggleSleep}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
@@ -98,7 +98,7 @@ export function PlaybackDock({
       <motion.button
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
         onClick={onFocus}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
@@ -108,7 +108,7 @@ export function PlaybackDock({
       <motion.button
         className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
         onClick={onToggleRandomBackground}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        transition={{ damping: 22, stiffness: 320, type: "spring" }}
         type="button"
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}

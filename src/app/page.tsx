@@ -20,9 +20,9 @@ export default async function HomePage() {
       : fallbackCatalog;
 
   const tracks = await loadFeaturedTracks(primaryCatalog, fallbackCatalog, {
-    tags,
     limit,
     shuffle,
+    tags,
   });
 
   const fallbackTracks = tracks.length > 0 ? tracks : localTracks;

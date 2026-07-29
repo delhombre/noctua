@@ -15,8 +15,8 @@ export async function listFeaturedTracks(
   random: RandomSource = Math.random
 ): Promise<Track[]> {
   const tracks = await catalog.listTracks({
-    tags: input.tags,
     limit: input.limit,
+    tags: input.tags,
   });
 
   if (input.shuffle) {

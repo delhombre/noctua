@@ -7,22 +7,22 @@ describe("listFeaturedTracks", () => {
   it("returns tracks from catalog limited to the requested count when shuffle is false", async () => {
     const tracks: Track[] = [
       {
+        artist: "Noctua",
         id: "t-1",
-        title: "Drift",
-        artist: "Noctua",
         streamUrl: "https://example.com/track-1.mp3",
+        title: "Drift",
       },
       {
+        artist: "Noctua",
         id: "t-2",
-        title: "Pulse",
-        artist: "Noctua",
         streamUrl: "https://example.com/track-2.mp3",
+        title: "Pulse",
       },
       {
-        id: "t-3",
-        title: "Calm",
         artist: "Noctua",
+        id: "t-3",
         streamUrl: "https://example.com/track-3.mp3",
+        title: "Calm",
       },
     ];
 
@@ -33,9 +33,9 @@ describe("listFeaturedTracks", () => {
     };
 
     const result = await listFeaturedTracks(catalog, {
-      tags: ["ambient"],
       limit: 2,
       shuffle: false,
+      tags: ["ambient"],
     });
 
     expect(result).toEqual([tracks[0], tracks[1]]);

@@ -6,8 +6,8 @@ describe("createLocalCatalog", () => {
     const catalog = createLocalCatalog();
 
     const tracks = await catalog.listTracks({
-      tags: [],
       limit: 2,
+      tags: [],
     });
 
     expect(localTracks.length).toBe(3);

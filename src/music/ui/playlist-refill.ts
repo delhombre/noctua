@@ -79,8 +79,8 @@ export const combineRefillResults = <T extends { id: string }>(input: RefillMerg
 
   if (limit === 0) {
     return {
-      tracks: [],
       recycled: input.primary.recycled || expandedRecycled,
+      tracks: [],
     };
   }
 
@@ -98,8 +98,8 @@ export const combineRefillResults = <T extends { id: string }>(input: RefillMerg
     }
 
     return {
-      tracks,
       recycled: expandedRecycled || usedPrimary,
+      tracks,
     };
   }
 
@@ -112,7 +112,7 @@ export const combineRefillResults = <T extends { id: string }>(input: RefillMerg
   }
 
   return {
-    tracks,
     recycled: input.primary.recycled || expandedRecycled,
+    tracks,
   };
 };

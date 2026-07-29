@@ -27,9 +27,20 @@ export const createRedisTrackQueue = (options: RedisTrackQueueOptions = {}): Use
   const ttlSeconds = options.ttlSeconds ?? defaultTtlSeconds;
 
   return {
-    getLength: (userId) => {
+    dequeue: async (userId, count) => {
+      if (count <= 0) {
+        return [];
+      }
+
       const redis = getRedisClient();
-      return redis.llen(toQueueKey(prefix, userId));
+      const key = toQueueKey(prefix, userId);
+      const pipeline = redis.pipeline();
+      pipeline.lrange(key, 0, count - 1);
+      pipeline.ltrim(key, count, -1);
+      const result = await pipeline.exec();
+      const raw = (result?.[0]?.[1] as string[]) ?? [];
+
+      return raw.map(parseTrack).filter((track): track is Track => track !== null);
     },
     enqueue: async (userId, tracks) => {
       if (tracks.length === 0) {
@@ -45,20 +56,9 @@ export const createRedisTrackQueue = (options: RedisTrackQueueOptions = {}): Use
       pipeline.expire(key, ttlSeconds);
       await pipeline.exec();
     },
-    dequeue: async (userId, count) => {
-      if (count <= 0) {
-        return [];
-      }
-
+    getLength: (userId) => {
       const redis = getRedisClient();
-      const key = toQueueKey(prefix, userId);
-      const pipeline = redis.pipeline();
-      pipeline.lrange(key, 0, count - 1);
-      pipeline.ltrim(key, count, -1);
-      const result = await pipeline.exec();
-      const raw = (result?.[0]?.[1] as string[]) ?? [];
-
-      return raw.map(parseTrack).filter((track): track is Track => track !== null);
+      return redis.llen(toQueueKey(prefix, userId));
     },
   };
 };

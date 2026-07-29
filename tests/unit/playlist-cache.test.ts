@@ -4,25 +4,25 @@ import { buildPlaylistCacheKey, shouldUseCachedPlaylist } from "@/music/ui/playl
 import type { PlaylistResponse } from "@/music/ui/playlist-response";
 
 const createTrack = (id: string): Track => ({
-  id,
-  title: id,
   artist: "Noctua",
+  id,
   streamUrl: `https://example.com/${id}.mp3`,
+  title: id,
 });
 
 describe("buildPlaylistCacheKey", () => {
   it("normalizes tags to keep a stable key", () => {
     const first = buildPlaylistCacheKey({
-      userId: "user-1",
-      tags: ["ambient", "lofi"],
-      limit: 4,
       knownTrackIds: ["b", "a"],
+      limit: 4,
+      tags: ["ambient", "lofi"],
+      userId: "user-1",
     });
     const second = buildPlaylistCacheKey({
-      userId: "user-1",
-      tags: ["lofi", "ambient"],
-      limit: 4,
       knownTrackIds: ["a", "b"],
+      limit: 4,
+      tags: ["lofi", "ambient"],
+      userId: "user-1",
     });
 
     expect(first).toBe(second);
@@ -32,8 +32,8 @@ describe("buildPlaylistCacheKey", () => {
 describe("shouldUseCachedPlaylist", () => {
   it("returns true when cached tracks include unseen ids", () => {
     const cached: PlaylistResponse = {
-      tracks: [createTrack("a"), createTrack("b")],
       recycled: false,
+      tracks: [createTrack("a"), createTrack("b")],
     };
 
     expect(shouldUseCachedPlaylist(cached, ["a"])).toBe(true);

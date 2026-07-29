@@ -8,6 +8,15 @@ export interface AudioLike {
 }
 
 export const createAudioPlayer = (_audio: AudioLike) => ({
+  pause: () => {
+    _audio.pause();
+  },
+  play: () => {
+    _audio.play();
+  },
+  setMuted: (muted: boolean) => {
+    _audio.muted = muted;
+  },
   setSource: (source: string, options: { autoplay: boolean }) => {
     _audio.pause();
     _audio.currentTime = 0;
@@ -18,17 +27,8 @@ export const createAudioPlayer = (_audio: AudioLike) => ({
       _audio.play();
     }
   },
-  play: () => {
-    _audio.play();
-  },
-  pause: () => {
-    _audio.pause();
-  },
   stop: () => {
     _audio.pause();
     _audio.currentTime = 0;
-  },
-  setMuted: (muted: boolean) => {
-    _audio.muted = muted;
   },
 });

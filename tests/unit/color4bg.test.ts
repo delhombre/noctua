@@ -17,7 +17,7 @@ describe("createColor4Palette", () => {
 
 describe("createBackgroundSeed", () => {
   it("combines index and entropy into a stable seed", () => {
-    const seed = createBackgroundSeed({ index: 3, entropy: 1234 });
+    const seed = createBackgroundSeed({ entropy: 1234, index: 3 });
 
     expect(seed).toBe(4225);
   });

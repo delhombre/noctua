@@ -216,9 +216,9 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
     }
 
     const trimmed = trimPlaylistWindow({
-      playlist,
       index,
       keepHistory: playlistHistoryLimit,
+      playlist,
     });
 
     if (trimmed.playlist.length === playlist.length && trimmed.index === index) {
@@ -275,12 +275,12 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
     const knownTrackIds = playlist.map((item) => item.id);
 
     fetch("/api/playlist", {
-      method: "POST",
+      body: JSON.stringify({ knownTrackIds, limit: 8 }),
       headers: {
         "content-type": "application/json",
         "x-noctua-user-id": resolvedUserId,
       },
-      body: JSON.stringify({ knownTrackIds, limit: 8 }),
+      method: "POST",
     })
       .then((response) => {
         if (!response.ok) {
@@ -294,8 +294,8 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
         const shouldBackoff = parsed.recycled || parsed.tracks.length === 0;
 
         refillDelayRef.current = getNextRefillDelay({
-          currentDelayMs: refillDelayRef.current,
           baseDelayMs: 4000,
+          currentDelayMs: refillDelayRef.current,
           maxDelayMs: refillMaxDelay,
           shouldBackoff,
         });
@@ -310,8 +310,8 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       })
       .catch(() => {
         refillDelayRef.current = getNextRefillDelay({
-          currentDelayMs: refillDelayRef.current,
           baseDelayMs: 4000,
+          currentDelayMs: refillDelayRef.current,
           maxDelayMs: refillMaxDelay,
           shouldBackoff: true,
         });
@@ -324,8 +324,8 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   useEffect(() => {
     const shouldLoadMore = shouldPrefetch({
       currentIndex: index,
-      total: playlist.length,
       threshold: 3,
+      total: playlist.length,
     });
 
     if (!shouldLoadMore) {
@@ -345,12 +345,12 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
     const intervalId = window.setInterval(() => {
       if (
         shouldRetryRefill({
-          total: playlist.length,
-          min: minTracks,
           isFetching: isFetchingRef.current,
           lastAttemptAt: lastRefillAttemptAtRef.current,
+          min: minTracks,
           now: Date.now(),
           retryAfterMs: refillDelayRef.current,
+          total: playlist.length,
         })
       ) {
         requestRefill();
@@ -380,9 +380,9 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const action = getShortcutAction({
-        key: event.key,
         altKey: event.altKey,
         ctrlKey: event.ctrlKey,
+        key: event.key,
         metaKey: event.metaKey,
         shiftKey: event.shiftKey,
         targetTag: (event.target as HTMLElement | null)?.tagName,
@@ -464,7 +464,7 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
   );
 
   const backgroundSeed = useMemo(
-    () => createBackgroundSeed({ index, entropy: backgroundEntropy }),
+    () => createBackgroundSeed({ entropy: backgroundEntropy, index }),
     [backgroundEntropy, index]
   );
 

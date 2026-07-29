@@ -65,7 +65,7 @@ export function MusicToggleButton({
           filter: "blur(0px)",
           opacity: 1,
         }}
-        className="flex h-[18px] w-full items-center gap-1 rounded-full"
+        className="flex h-4.5 w-full items-center gap-1 rounded-full"
         exit={{ filter: "blur(4px)", opacity: 0 }}
         initial={{ filter: "blur(4px)", opacity: 0 }}
         transition={{ bounce: 0.35, type: "spring" }}

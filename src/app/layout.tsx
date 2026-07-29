@@ -7,7 +7,7 @@ const description = "A minimal listening space for calm focus and slow rhythms."
 export const metadata: Metadata = {
   metadataBase: new URL(env.NOCTUA_SITE_URL),
   title: {
-    default: "Noctua — Focus Room",
+    default: "Noctua: Focus Room",
     template: "%s · Noctua",
   },
   description,
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Noctua — Focus Room",
+    title: "Noctua: Focus Room",
     description,
     url: "/",
     siteName: "Noctua",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Noctua — Focus Room",
+    title: "Noctua: Focus Room",
     description,
     images: ["/og.png"],
   },

@@ -129,7 +129,7 @@ function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
       <div className="relative grid cursor-pointer items-center justify-center">
         <svg
           aria-hidden="true"
-          className="size-3.5 transition-all duration-500 ease-out group-hover:translate-x-0.25 sm:size-4"
+          className="size-3.5 transition-all duration-500 ease-out group-hover:translate-x-px sm:size-4"
           fill="none"
           stroke="currentColor"
           strokeLinecap="round"

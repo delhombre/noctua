@@ -98,7 +98,7 @@ export function TrackProgress({
           />
           <div className="pointer-events-none absolute inset-0 rounded-full bg-linear-to-r from-transparent via-white/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         </div>
-        <div className="noctua-text-contrast mt-2 flex items-center justify-between font-medium text-[10px] text-content-muted/80">
+        <div className="noctua-text-contrast mt-2 flex items-center justify-between font-medium text-2xs text-content-muted/80">
           <span className="tabular-nums">{formattedCurrent}</span>
           <div className="flex items-center gap-2">
             {isFocusMode && onToggleFocus ? (

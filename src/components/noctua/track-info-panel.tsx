@@ -51,10 +51,10 @@ function NowPlayingCard({
         </div>
       )}
       <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
-        <div className="flex items-center gap-2 text-content-muted text-xs uppercase tracking-[0.05em] sm:justify-end">
+        <div className="flex items-center gap-2 text-content-muted text-xs uppercase tracking-wider sm:justify-end">
           <span>{isBuffering ? "Buffering" : getPlaybackStatusLabel(playbackStatus)}</span>
           {isRecycled ? (
-            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-content-muted/70">
+            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-2xs text-content-muted/70">
               Mix expanded
             </span>
           ) : null}
@@ -99,10 +99,10 @@ function UpcomingTrackCard({ track }: { track: Track }) {
         </div>
       )}
       <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
-        <span className="wrap-break-word max-w-36 text-[10px] text-content-muted/80 uppercase tracking-[0.05em] sm:max-w-28">
+        <span className="wrap-break-word max-w-36 text-2xs text-content-muted/80 uppercase tracking-wider sm:max-w-28">
           {track.title}
         </span>
-        <span className="wrap-break-word max-w-36 text-[10px] text-content-muted/60 uppercase tracking-[0.05em] sm:max-w-28">
+        <span className="wrap-break-word max-w-36 text-2xs text-content-muted/60 uppercase tracking-wider sm:max-w-28">
           {track.artist}
         </span>
       </div>

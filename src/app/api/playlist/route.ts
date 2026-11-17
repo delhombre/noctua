@@ -6,11 +6,8 @@ import { parseTags } from "@/music/domain/tagging";
 import { resolveCatalogKind } from "@/music/infra/catalogs/catalog-factory";
 import { createJamendoCatalog } from "@/music/infra/catalogs/jamendo-catalog";
 import { createLocalCatalog } from "@/music/infra/catalogs/local-catalog";
+import { createListenerStores } from "@/music/infra/listener-state/listener-stores";
 import { logInfo } from "@/music/infra/logging/logger";
-import { getRedisClient } from "@/music/infra/redis/redis-client";
-import { createRedisTrackCursor } from "@/music/infra/redis/redis-track-cursor";
-import { createRedisTrackHistory } from "@/music/infra/redis/redis-track-history";
-import { createRedisTrackQueue } from "@/music/infra/redis/redis-track-queue";
 import { buildPlaylistCacheKey, shouldUseCachedPlaylist } from "@/music/ui/playlist-cache";
 import { combineRefillResults } from "@/music/ui/playlist-refill";
 import { parsePlaylistResponse } from "@/music/ui/playlist-response";
@@ -46,9 +43,7 @@ export async function POST(request: Request) {
       ? createJamendoCatalog({ clientId: env.JAMENDO_CLIENT_ID })
       : fallbackCatalog;
 
-  const queue = createRedisTrackQueue();
-  const history = createRedisTrackHistory();
-  const cursor = createRedisTrackCursor();
+  const { cache, cursor, history, queue } = createListenerStores();
 
   if (knownTrackIds.length > 0) {
     await history.addSeen(userId, knownTrackIds);
@@ -64,7 +59,7 @@ export async function POST(request: Request) {
       tags,
       userId,
     });
-    const cached = await getRedisClient().get(cacheKey);
+    const cached = await cache.get(userId, cacheKey);
 
     if (cached) {
       try {
@@ -142,7 +137,7 @@ export async function POST(request: Request) {
       tags,
       userId,
     });
-    await getRedisClient().setex(cacheKey, cacheTtlSeconds, JSON.stringify(combined));
+    await cache.set(userId, cacheKey, JSON.stringify(combined), cacheTtlSeconds);
   }
 
   logInfo("playlist-generated", {

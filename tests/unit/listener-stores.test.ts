@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListenerStateNamespace, ListenerStateStub } from "@/music/infra/listener-state/durable-listener-stores";
-import { createListenerStores, provideListenerState } from "@/music/infra/listener-state/listener-stores";
+import {
+  createListenerStores,
+  declareWorkersRuntime,
+  provideListenerState,
+} from "@/music/infra/listener-state/listener-stores";
 
 vi.mock("@/music/infra/redis/redis-client", () => ({
   getRedisClient: () => {
@@ -8,11 +12,13 @@ vi.mock("@/music/infra/redis/redis-client", () => ({
   },
 }));
 
+const missingBinding = /LISTENER_STATE/;
 const redisUnreachable = /redis must not be reached/;
 
 describe("createListenerStores", () => {
   afterEach(() => {
     provideListenerState(undefined);
+    declareWorkersRuntime(false);
   });
 
   it("serves from the provided Durable Object namespace", async () => {
@@ -33,5 +39,11 @@ describe("createListenerStores", () => {
 
   it("falls back to Redis when nothing is provided", async () => {
     await expect(createListenerStores().cursor.nextOffset("listener-1", 12)).rejects.toThrow(redisUnreachable);
+  });
+
+  it("fails loudly on Workers when the Durable Object namespace was never provided", () => {
+    declareWorkersRuntime(true);
+
+    expect(() => createListenerStores()).toThrow(missingBinding);
   });
 });

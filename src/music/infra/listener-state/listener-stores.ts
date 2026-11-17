@@ -23,7 +23,13 @@ export interface ListenerStores {
 
 declare global {
   var __noctuaListenerState: ListenerStateNamespace | undefined;
+  var __noctuaWorkersRuntime: boolean | undefined;
 }
+
+/** The Workers entry declares itself, so a missing namespace is an error there and not a Redis fallback. */
+export const declareWorkersRuntime = (isWorkers = true): void => {
+  globalThis.__noctuaWorkersRuntime = isWorkers;
+};
 
 /**
  * The Workers entry hands over its Durable Object namespace here before it
@@ -45,6 +51,12 @@ export const createListenerStores = (): ListenerStores => {
       history: createDurableTrackHistory(namespace),
       queue: createDurableTrackQueue(namespace),
     };
+  }
+
+  if (globalThis.__noctuaWorkersRuntime) {
+    throw new Error(
+      "noctua on Workers needs the LISTENER_STATE Durable Object binding (ListenerStateObject); none was provided, and Redis is not available here"
+    );
   }
 
   return {

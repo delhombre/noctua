@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // The Workers build (vite.config.ts) sets NOCTUA_TARGET and has no standalone output.
-  ...(process.env.NOCTUA_TARGET === "workers" ? {} : { output: "standalone" as const }),
+  // The Workers build (vite.config.ts) sets NOCTUA_RUNTIME and has no standalone output.
+  ...(process.env.NOCTUA_RUNTIME === "workers" ? {} : { output: "standalone" as const }),
   reactCompiler: true,
 };
 

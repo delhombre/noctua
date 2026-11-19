@@ -1,6 +1,10 @@
 import { bindings, defineConfig, defineWorker, exports } from "cf/config";
 
-const name = "noctua-staging";
+import { selectDeployTarget } from "./worker/deploy-targets.ts";
+
+// NOCTUA_TARGET=staging (default) or production.
+const { name, siteUrl, vars } = selectDeployTarget();
+const textVars = Object.fromEntries(Object.entries(vars).map(([key, value]) => [key, bindings.text(value)]));
 
 export default defineConfig({
   worker: defineWorker({
@@ -19,7 +23,8 @@ export default defineConfig({
         exportName: "ListenerStateObject",
         worker: name,
       }),
-      NOCTUA_SITE_URL: bindings.text("https://noctua-staging.dogbasebruno.workers.dev"),
+      NOCTUA_SITE_URL: bindings.text(siteUrl),
+      ...textVars,
     },
     exports: {
       ListenerStateObject: exports.durableObject({ storage: "sqlite" }),

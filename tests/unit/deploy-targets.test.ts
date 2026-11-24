@@ -11,6 +11,7 @@ describe("selectDeployTarget", () => {
   it("defaults to staging", () => {
     expect(selectDeployTarget({})).toEqual({
       name: "noctua-staging",
+      routes: [],
       siteUrl: "https://noctua-staging.dogbasebruno.workers.dev",
       vars: {},
     });
@@ -30,6 +31,10 @@ describe("selectDeployTarget", () => {
       NOCTUA_SHUFFLE: "true",
       NOCTUA_TAGS: "relaxation,ambient,lofi",
     });
+  });
+
+  it("routes noctua.brunodogbase.tech to production through a zone route", () => {
+    expect(DEPLOY_TARGETS.production.routes).toEqual(["noctua.brunodogbase.tech/*"]);
   });
 
   it("rejects an unknown target name", () => {

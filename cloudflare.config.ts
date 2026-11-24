@@ -1,9 +1,9 @@
-import { bindings, defineConfig, defineWorker, exports } from "cf/config";
+import { bindings, defineConfig, defineWorker, exports, triggers } from "cf/config";
 
 import { selectDeployTarget } from "./worker/deploy-targets.ts";
 
 // NOCTUA_TARGET=staging (default) or production.
-const { name, siteUrl, vars } = selectDeployTarget();
+const { name, routes, siteUrl, vars } = selectDeployTarget();
 const textVars = Object.fromEntries(Object.entries(vars).map(([key, value]) => [key, bindings.text(value)]));
 
 export default defineConfig({
@@ -31,5 +31,6 @@ export default defineConfig({
     },
     name,
     observability: { enabled: true },
+    triggers: routes.map((pattern) => triggers.fetch({ pattern, zone: "brunodogbase.tech" })),
   }),
 });

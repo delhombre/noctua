@@ -6,6 +6,8 @@
 export interface DeployTarget {
   /** Worker name. */
   readonly name: string;
+  /** Zone routes on brunodogbase.tech (not custom domains: back out by deleting the route). */
+  readonly routes: readonly string[];
   /** Public origin, bound as NOCTUA_SITE_URL (metadata, sitemap, robots). */
   readonly siteUrl: string;
   /** Plain text settings bound on the Worker (src/env.ts reads them). */
@@ -18,12 +20,13 @@ export const DEPLOY_TARGETS: Readonly<Record<DeployTargetName, DeployTarget>> = 
   // Dark until cutover: no route, no custom domain.
   production: {
     name: "noctua-prod",
+    routes: ["noctua.brunodogbase.tech/*"],
     siteUrl: "https://noctua.brunodogbase.tech",
     // Same values as the k8s deployment (noctua-secrets), bound explicitly so
     // a change to the src/env.ts defaults cannot silently change production.
     vars: { NOCTUA_LIMIT: "10", NOCTUA_SHUFFLE: "true", NOCTUA_TAGS: "relaxation,ambient,lofi" },
   },
-  staging: { name: "noctua-staging", siteUrl: "https://noctua-staging.dogbasebruno.workers.dev", vars: {} },
+  staging: { name: "noctua-staging", routes: [], siteUrl: "https://noctua-staging.dogbasebruno.workers.dev", vars: {} },
 };
 
 /** The target named by NOCTUA_TARGET (`staging` by default); throws for an unknown name. */

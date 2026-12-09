@@ -1,0 +1,147 @@
+:root,
+.light {
+  --bg-default: oklch(1 0 0);
+  --bg-muted: oklch(0.9867 0 0);
+  --bg-subtle: oklch(0.9653 0 0);
+  --bg-emphasis: oklch(0.888 0 0);
+  --bg-inverted: oklch(0.1539 0 0);
+
+  --bg-info: oklch(0.8656 0.0637 250.366);
+  --bg-success: oklch(0.9277 0.0837 151.711);
+  --bg-attention: oklch(0.9093 0.0993 70.634);
+  --bg-error: oklch(0.8891 0.1179 26.387);
+
+  --border-emphasis: oklch(0.6935 0 0);
+  --border-default: oklch(0.8463 0 0);
+  --border-muted: oklch(0.9653 0 0);
+  --border-subtle: oklch(0.888 0 0);
+
+  --content-inverted: oklch(1 0 0);
+  --content-muted: oklch(0.6935 0 0);
+  --content-subtle: oklch(0.5027 0 0);
+  --content-default: oklch(0.3515 0 0);
+  --content-emphasis: oklch(0.1539 0 0);
+
+  --content-info: oklch(0.4428 0.1811 263.958);
+  --content-success: oklch(0.4506 0.1442 153.447);
+  --content-attention: oklch(0.5734 0.1642 48.285);
+  --content-error: oklch(0.4475 0.1709 29.694);
+}
+
+.dark {
+  --bg-default: oklch(0 0 0);
+  --bg-muted: oklch(0.1539 0 0);
+  --bg-subtle: oklch(0.2397 0 0);
+  --bg-emphasis: oklch(0.3515 0 0);
+  --bg-inverted: oklch(0.9867 0 0);
+
+  --bg-info: oklch(0.4428 0.1811 263.958);
+  --bg-success: oklch(0.4506 0.1442 153.447);
+  --bg-attention: oklch(0.5734 0.1642 48.285);
+  --bg-error: oklch(0.4475 0.1709 29.694);
+
+  --border-muted: oklch(0.2397 0 0);
+  --border-subtle: oklch(0.3515 0 0);
+  --border-default: oklch(0.4331 0 0);
+  --border-emphasis: oklch(0.5027 0 0);
+
+  --content-inverted: oklch(0 0 0);
+  --content-muted: oklch(0.4331 0 0);
+  --content-subtle: oklch(0.6935 0 0);
+  --content-default: oklch(0.8463 0 0);
+  --content-emphasis: oklch(0.9867 0 0);
+
+  --content-info: oklch(0.8656 0.0637 250.366);
+  --content-success: oklch(0.9277 0.0837 151.711);
+  --content-attention: oklch(0.9093 0.0993 70.634);
+  --content-error: oklch(0.8891 0.1179 26.387);
+}
+
+@theme {
+  --breakpoint-xs: 420px;
+
+  --text-2xs: 0.625rem;
+  --leading-2xs: 0.875rem;
+
+  --color-bg-default: var(--bg-default);
+  --color-bg-muted: var(--bg-muted);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-emphasis: var(--bg-emphasis);
+  --color-bg-inverted: var(--bg-inverted);
+
+  --color-bg-info: var(--bg-info);
+  --color-bg-success: var(--bg-success);
+  --color-bg-attention: var(--bg-attention);
+  --color-bg-error: var(--bg-error);
+
+  --color-border-emphasis: var(--border-emphasis);
+  --color-border-default: var(--border-default);
+  --color-border-muted: var(--border-muted);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-content-inverted: var(--content-inverted);
+  --color-content-muted: var(--content-muted);
+  --color-content-subtle: var(--content-subtle);
+
+  --color-content-default: var(--content-default);
+  --color-content-emphasis: var(--content-emphasis);
+
+  --color-content-info: var(--content-info);
+  --color-content-success: var(--content-success);
+  --color-content-attention: var(--content-attention);
+  --color-content-error: var(--content-error);
+
+  /* Keyframes */
+  @keyframes scale-in {
+    0% {
+      transform: scale(var(--from-scale, 0.95));
+    }
+    100% {
+      transform: scale(var(--to-scale, 1));
+    }
+  }
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-up-fade {
+    0% {
+      opacity: 0;
+      transform: translateY(var(--offset, 2px));
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes spinner {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+@utility card-hover {
+  box-shadow:
+    0 8px 12px #222a350d,
+    0 32px 80px #2f30370f;
+}

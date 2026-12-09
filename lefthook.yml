@@ -1,0 +1,23 @@
+# Git hooks managed by Lefthook (installed via the `prepare` script).
+# Fast feedback at commit and push; the full test suite runs in CI.
+
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: pnpm biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+    em-dash:
+      # The em-dash (U+2014) is banned everywhere; only staged additions are checked.
+      run: ./scripts/reject-em-dash.sh {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no -- commitlint --edit {1}
+
+pre-push:
+  commands:
+    check-types:
+      run: pnpm check-types

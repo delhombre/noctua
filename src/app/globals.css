@@ -1,5 +1,17 @@
 @import "tailwindcss";
-@import "@craft/ui/globals.css";
+@import "../styles/theme.css";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono);
+  --font-geist-sans: var(--font-geist-sans);
+  --font-geist-mono: var(--font-geist-mono);
+}
 
 @layer base {
   body {

@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect } from "react";
-import { getTrackVolume } from "@/music/ui/track-fade";
+import { getTrackVolume, isInFadeWindow } from "@/music/ui/track-fade";
 
 /**
  * Fades each track in over its first moment and out over its last seconds, so tracks follow
@@ -18,19 +18,31 @@ export function useTrackFades(audioRef: RefObject<HTMLAudioElement | null>) {
 
     let frame: number | null = null;
 
-    const applyVolume = () => {
-      const durationSeconds = Number.isFinite(audio.duration) ? audio.duration : undefined;
-      audio.volume = getTrackVolume({ currentSeconds: audio.currentTime, durationSeconds });
-    };
+    const readPosition = () => ({
+      currentSeconds: audio.currentTime,
+      durationSeconds: Number.isFinite(audio.duration) ? audio.duration : undefined,
+    });
 
     const step = () => {
       frame = null;
-      if (audio.paused) {
-        return;
-      }
+      const position = readPosition();
+      audio.volume = getTrackVolume(position);
 
-      applyVolume();
-      frame = requestAnimationFrame(step);
+      if (!audio.paused && isInFadeWindow(position)) {
+        frame = requestAnimationFrame(step);
+      }
+    };
+
+    // timeupdate fires about four times a second, also in a background tab where animation frames
+    // are suspended: it always sets the volume itself, and inside a fade it starts the frames that
+    // smooth the ramp while the page is visible.
+    const applyVolume = () => {
+      const position = readPosition();
+      audio.volume = getTrackVolume(position);
+
+      if (frame === null && !audio.paused && isInFadeWindow(position)) {
+        frame = requestAnimationFrame(step);
+      }
     };
 
     const startFrames = () => {

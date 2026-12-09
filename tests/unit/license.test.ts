@@ -20,3 +20,13 @@ describe("describeLicense", () => {
     expect(describeLicense("not a url")).toBeUndefined();
   });
 });
+
+describe("describeLicense with ported licences", () => {
+  it("names a licence ported to a jurisdiction", () => {
+    expect(describeLicense("http://creativecommons.org/licenses/by-nc-sa/3.0/es/")).toBe("CC BY-NC-SA 3.0 ES");
+  });
+
+  it("accepts the www host", () => {
+    expect(describeLicense("https://www.creativecommons.org/licenses/by/2.5/it")).toBe("CC BY 2.5 IT");
+  });
+});

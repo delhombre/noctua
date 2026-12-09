@@ -5,18 +5,18 @@ import type { Track } from "@/music/domain/track";
 import { toMediaMetadataInit } from "@/music/ui/media-session";
 
 interface MediaSessionControls {
-  isPlaying: boolean;
   onNext: () => void;
   onPause: () => void;
   onPlay: () => void;
   onPrevious: () => void;
+  playbackState: MediaSessionPlaybackState;
   track: Track | undefined;
 }
 
 const actions: MediaSessionAction[] = ["play", "pause", "nexttrack", "previoustrack"];
 
 /** Puts the current track on the lock screen and wires the media keys to the player. */
-export function useMediaSession({ isPlaying, onNext, onPause, onPlay, onPrevious, track }: MediaSessionControls) {
+export function useMediaSession({ onNext, onPause, onPlay, onPrevious, playbackState, track }: MediaSessionControls) {
   useEffect(() => {
     if (!(track && "mediaSession" in navigator) || typeof MediaMetadata === "undefined") {
       return;
@@ -30,8 +30,8 @@ export function useMediaSession({ isPlaying, onNext, onPause, onPlay, onPrevious
       return;
     }
 
-    navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
-  }, [isPlaying]);
+    navigator.mediaSession.playbackState = playbackState;
+  }, [playbackState]);
 
   useEffect(() => {
     if (!("mediaSession" in navigator)) {

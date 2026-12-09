@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Track } from "@/music/domain/track";
-import { toMediaMetadataInit } from "@/music/ui/media-session";
+import { toMediaMetadataInit, toMediaPlaybackState } from "@/music/ui/media-session";
 
 const track: Track = {
   artist: "Fankel",
@@ -26,5 +26,13 @@ describe("toMediaMetadataInit", () => {
     expect(toMediaMetadataInit(withoutCover).artwork).toEqual([
       { sizes: "180x180", src: "/apple-touch-icon.png", type: "image/png" },
     ]);
+  });
+});
+
+describe("toMediaPlaybackState", () => {
+  it("hides the OS controls once the player is stopped", () => {
+    expect(toMediaPlaybackState("playing")).toBe("playing");
+    expect(toMediaPlaybackState("paused")).toBe("paused");
+    expect(toMediaPlaybackState("stopped")).toBe("none");
   });
 });

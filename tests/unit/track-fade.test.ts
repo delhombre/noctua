@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getFadeInVolume, getFadeOutVolume, getTrackVolume } from "@/music/ui/track-fade";
+import { getFadeInVolume, getFadeOutVolume, getTrackVolume, isInFadeWindow } from "@/music/ui/track-fade";
 
 describe("getFadeOutVolume", () => {
   it("keeps full volume until the fade window", () => {
@@ -46,5 +46,17 @@ describe("getTrackVolume", () => {
   it("fades in even before the duration is known", () => {
     expect(getTrackVolume({ currentSeconds: 0.6 })).toBeCloseTo(Math.SQRT1_2, 5);
     expect(getTrackVolume({ currentSeconds: 30 })).toBe(1);
+  });
+});
+
+describe("isInFadeWindow", () => {
+  it("is true only while the volume ramps", () => {
+    expect(isInFadeWindow({ currentSeconds: 0.5, durationSeconds: 200 })).toBe(true);
+    expect(isInFadeWindow({ currentSeconds: 100, durationSeconds: 200 })).toBe(false);
+    expect(isInFadeWindow({ currentSeconds: 198.5, durationSeconds: 200 })).toBe(true);
+  });
+
+  it("treats a position past the reported end as silent", () => {
+    expect(getTrackVolume({ currentSeconds: 201, durationSeconds: 200 })).toBe(0);
   });
 });

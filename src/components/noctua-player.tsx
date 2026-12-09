@@ -14,6 +14,7 @@ import { getPreloadTrack } from "@/music/domain/preload-track";
 import { addRecentTrack } from "@/music/domain/recent-tracks";
 import type { Track } from "@/music/domain/track";
 import { createAudioPlayer } from "@/music/ui/audio-player";
+import { toMediaPlaybackState } from "@/music/ui/media-session";
 import type { PlaybackStatus } from "@/music/ui/playback-status";
 import { mergeTracks, shouldPrefetch } from "@/music/ui/playlist-buffer";
 import { getNextRefillDelay, shouldRetryRefill } from "@/music/ui/playlist-refill";
@@ -148,6 +149,9 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       setPlaybackStatus("playing");
       setIsBuffering(false);
     };
+    // The OS can pause the element on its own (a call, headphones unplugged): follow it, so the
+    // lock screen never shows a Pause button for audio that is already paused.
+    const handleAudioPause = () => setPlaybackStatus((current) => (current === "stopped" ? current : "paused"));
     const handleEnded = () => handleEnd();
     const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
     const handleDurationChange = () => {
@@ -166,6 +170,7 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
     const handleError = () => setIsBuffering(false);
 
     audio.addEventListener("play", handleAudioPlay);
+    audio.addEventListener("pause", handleAudioPause);
     audio.addEventListener("ended", handleEnded);
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("durationchange", handleDurationChange);
@@ -179,6 +184,7 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
 
     return () => {
       audio.removeEventListener("play", handleAudioPlay);
+      audio.removeEventListener("pause", handleAudioPause);
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("timeupdate", handleTimeUpdate);
       audio.removeEventListener("durationchange", handleDurationChange);
@@ -473,13 +479,14 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
     [ensurePlayer]
   );
 
+  // Must stay below the effects that call ensurePlayer(): the fades bind to the element they create.
   useTrackFades(audioRef);
   useMediaSession({
-    isPlaying,
     onNext: goToNext,
     onPause: handlePause,
     onPlay: handlePlay,
     onPrevious: goToPrevious,
+    playbackState: toMediaPlaybackState(playbackStatus),
     track,
   });
 

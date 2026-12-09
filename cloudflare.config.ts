@@ -1,33 +1,21 @@
-import { bindings, defineConfig, defineWorker, exports, triggers } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
+import { selectDeployTarget } from "./deploy-targets.ts";
 
-import { selectDeployTarget } from "./worker/deploy-targets.ts";
-
-// NOCTUA_TARGET=staging (default) or production.
-const { name, routes, siteUrl, vars } = selectDeployTarget();
-const textVars = Object.fromEntries(Object.entries(vars).map(([key, value]) => [key, bindings.text(value)]));
+/**
+ * One Worker per target, picked by NOCTUA_TARGET when the app is built (`pnpm build:staging` or
+ * `pnpm build:production`, then `pnpm deploy`, which ships what the build wrote). The Worker holds no
+ * state: its only secret is the Jamendo key, set on the Worker itself and, for `pnpm dev`, in `.dev.vars`.
+ */
+const { name, routes, siteUrl } = selectDeployTarget();
 
 export default defineConfig({
   worker: defineWorker({
-    assets: {
-      htmlHandling: "none",
-      notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
-    },
     compatibilityDate: "2026-11-17",
     compatibilityFlags: ["nodejs_compat"],
-    entrypoint: "./worker/index.ts",
+    entrypoint: "@tanstack/react-start/server-entry",
     env: {
-      ASSETS: bindings.assets(),
       JAMENDO_CLIENT_ID: bindings.secret(),
-      LISTENER_STATE: bindings.durableObject({
-        exportName: "ListenerStateObject",
-        worker: name,
-      }),
       NOCTUA_SITE_URL: bindings.text(siteUrl),
-      ...textVars,
-    },
-    exports: {
-      ListenerStateObject: exports.durableObject({ storage: "sqlite" }),
     },
     name,
     observability: { enabled: true },

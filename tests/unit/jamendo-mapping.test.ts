@@ -21,4 +21,17 @@ describe("mapJamendoTrack", () => {
       title: "Night Drift",
     });
   });
+
+  it("leaves the credit out when Jamendo sends no links", () => {
+    const track = mapJamendoTrack({
+      artist_name: "Noctua",
+      audio: "https://example.com/track.mp3",
+      id: "123",
+      license_ccurl: "",
+      name: "Night Drift",
+      shareurl: "",
+    });
+
+    expect(track.credit).toBeUndefined();
+  });
 });

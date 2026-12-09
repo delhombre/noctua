@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import Image from "next/image";
-import type { Track } from "@/music/domain/track";
+import { describeLicense } from "@/music/domain/license";
+import type { Track, TrackCredit } from "@/music/domain/track";
 import { getPlaybackStatusLabel, type PlaybackStatus } from "@/music/ui/playback-status";
 
 export function TrackInfoPanel({
@@ -61,8 +62,33 @@ function NowPlayingCard({
         </div>
         <span className="font-medium text-sm">{track.title}</span>
         <span className="text-content-muted text-xs">{track.artist}</span>
+        {track.credit ? <TrackCreditLine credit={track.credit} /> : null}
       </div>
     </div>
+  );
+}
+
+const creditLinkClass =
+  "underline decoration-white/20 underline-offset-2 transition-colors hover:text-content-emphasis hover:decoration-white/60";
+
+/** The licence and the Jamendo page of the track: Creative Commons BY asks every player to credit the work. */
+function TrackCreditLine({ credit }: { credit: TrackCredit }) {
+  const licenseName = describeLicense(credit.licenseUrl);
+
+  return (
+    <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-content-muted/70 sm:justify-end">
+      {licenseName && credit.licenseUrl ? (
+        <a className={creditLinkClass} href={credit.licenseUrl} rel="noopener noreferrer" target="_blank">
+          {licenseName}
+        </a>
+      ) : null}
+      {licenseName && credit.trackUrl ? <span aria-hidden="true">·</span> : null}
+      {credit.trackUrl ? (
+        <a className={creditLinkClass} href={credit.trackUrl} rel="noopener noreferrer" target="_blank">
+          Jamendo
+        </a>
+      ) : null}
+    </span>
   );
 }
 

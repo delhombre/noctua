@@ -38,6 +38,20 @@ describe("createJamendoCatalog", () => {
     expect(url.searchParams.get("limit")).toBe("2");
   });
 
+  it("asks for the good-quality stream and a sharp cover", async () => {
+    let requestedUrl = "";
+    const fetcher: typeof fetch = (input) => {
+      requestedUrl = input.toString();
+      return Promise.resolve(new Response(JSON.stringify({ results: [] }), { status: 200 }));
+    };
+
+    await createJamendoCatalog({ clientId: "client-123", fetcher }).listTracks({ limit: 1, tags: ["ambient"] });
+
+    const url = new URL(requestedUrl);
+    expect(url.searchParams.get("audioformat")).toBe("mp32");
+    expect(url.searchParams.get("imagesize")).toBe("300");
+  });
+
   it("maps Jamendo results to tracks", async () => {
     const fetcher: typeof fetch = () =>
       Promise.resolve(
@@ -50,7 +64,9 @@ describe("createJamendoCatalog", () => {
                 duration: "201",
                 id: "88",
                 image: "https://example.com/slow-tide.jpg",
+                license_ccurl: "http://creativecommons.org/licenses/by-sa/3.0/",
                 name: "Slow Tide",
+                shareurl: "https://www.jamendo.com/track/88",
               },
             ],
           }),
@@ -71,6 +87,10 @@ describe("createJamendoCatalog", () => {
     expect(tracks).toEqual([
       {
         artist: "Noctua",
+        credit: {
+          licenseUrl: "http://creativecommons.org/licenses/by-sa/3.0/",
+          trackUrl: "https://www.jamendo.com/track/88",
+        },
         durationSeconds: 201,
         id: "88",
         imageUrl: "https://example.com/slow-tide.jpg",

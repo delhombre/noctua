@@ -7,6 +7,8 @@ import { PlayPrompt } from "@/components/noctua/play-prompt";
 import { PlaybackDock } from "@/components/noctua/playback-dock";
 import { TrackInfoPanel } from "@/components/noctua/track-info-panel";
 import { TrackProgress } from "@/components/noctua/track-progress";
+import { useMediaSession } from "@/components/noctua/use-media-session";
+import { useTrackFades } from "@/components/noctua/use-track-fades";
 import { getNextIndexOrStay, getPreviousIndexOrStay, getUpcomingTracks } from "@/music/domain/playlist";
 import { getPreloadTrack } from "@/music/domain/preload-track";
 import { addRecentTrack } from "@/music/domain/recent-tracks";
@@ -97,6 +99,30 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       return next;
     });
   }, [canNavigate, playlist.length]);
+
+  const goToNext = useCallback(() => {
+    setIndex((current) => {
+      const next = getNextIndexOrStay(current, playlist.length);
+
+      if (next !== current && canNavigate && isPlaying) {
+        setShouldAutoplay(true);
+      }
+
+      return next;
+    });
+  }, [canNavigate, isPlaying, playlist.length]);
+
+  const goToPrevious = useCallback(() => {
+    setIndex((current) => {
+      const prev = getPreviousIndexOrStay(current, playlist.length);
+
+      if (prev !== current && canNavigate && isPlaying) {
+        setShouldAutoplay(true);
+      }
+
+      return prev;
+    });
+  }, [canNavigate, isPlaying, playlist.length]);
 
   useEffect(() => {
     ensurePlayer();
@@ -404,28 +430,12 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
       }
 
       if (action === "next") {
-        setIndex((current) => {
-          const next = getNextIndexOrStay(current, playlist.length);
-
-          if (next !== current && canNavigate && isPlaying) {
-            setShouldAutoplay(true);
-          }
-
-          return next;
-        });
+        goToNext();
         return;
       }
 
       if (action === "prev") {
-        setIndex((current) => {
-          const prev = getPreviousIndexOrStay(current, playlist.length);
-
-          if (prev !== current && canNavigate && isPlaying) {
-            setShouldAutoplay(true);
-          }
-
-          return prev;
-        });
+        goToPrevious();
         return;
       }
 
@@ -446,7 +456,7 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [canNavigate, handlePause, handlePlay, isPlaying, playlist.length]);
+  }, [goToNext, goToPrevious, handlePause, handlePlay, isPlaying]);
 
   const handleSeek = useCallback(
     (ratio: number) => {
@@ -462,6 +472,16 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
     },
     [ensurePlayer]
   );
+
+  useTrackFades(audioRef);
+  useMediaSession({
+    isPlaying,
+    onNext: goToNext,
+    onPause: handlePause,
+    onPlay: handlePlay,
+    onPrevious: goToPrevious,
+    track,
+  });
 
   const backgroundSeed = useMemo(
     () => createBackgroundSeed({ entropy: backgroundEntropy, index }),
@@ -503,29 +523,9 @@ export function NoctuaPlayer({ tracks }: { tracks: Track[] }) {
           isMuted={isMuted}
           isPlaying={isPlaying}
           isRandomBackground={isRandomBackground}
-          onBack={() => {
-            setIndex((current) => {
-              const prev = getPreviousIndexOrStay(current, playlist.length);
-
-              if (prev !== current && canNavigate && isPlaying) {
-                setShouldAutoplay(true);
-              }
-
-              return prev;
-            });
-          }}
+          onBack={goToPrevious}
           onFocus={() => setIsFocusMode((current) => !current)}
-          onForward={() => {
-            setIndex((current) => {
-              const next = getNextIndexOrStay(current, playlist.length);
-
-              if (next !== current && canNavigate && isPlaying) {
-                setShouldAutoplay(true);
-              }
-
-              return next;
-            });
-          }}
+          onForward={goToNext}
           onStop={() => {
             setShouldAutoplay(false);
             setPlaybackStatus("stopped");

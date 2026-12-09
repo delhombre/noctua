@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Track } from "@/domain/track";
 import type { PlaybackStatus } from "@/presentation/playback-status";
@@ -17,12 +15,20 @@ export interface Playback {
   toggleMute(): void;
 }
 
+export interface PlaybackSource {
+  readonly audio: HTMLAudioElement | null;
+  readonly onEnded: () => void;
+  readonly track: Track | undefined;
+  /** Changes on every move through the queue, so a queue of one track still plays again. */
+  readonly turn: number;
+}
+
 /**
  * Plays `track` on the audio element and reports what the element does. The listener's intent
  * ("keep playing") survives a change of track, so the next one starts on its own after `ended`
  * or a skip. The status follows the element's own events, so a pause made by the OS shows too.
  */
-export function usePlayback(audio: HTMLAudioElement | null, track: Track | undefined, onEnded: () => void): Playback {
+export function usePlayback({ audio, onEnded, track, turn }: PlaybackSource): Playback {
   const [status, setStatus] = useState<PlaybackStatus>("stopped");
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -60,6 +66,19 @@ export function usePlayback(audio: HTMLAudioElement | null, track: Track | undef
     };
   }, [audio]);
 
+  const startPlaying = useCallback((element: HTMLAudioElement) => {
+    element.play().catch((error: unknown) => {
+      // A newer source interrupted this play (a quick skip): the next play call owns the outcome.
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      // Blocked by the browser or unplayable: show it paused and do not retry on the next track.
+      wantsToPlayRef.current = false;
+      setStatus("paused");
+    });
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `turn` reloads the source when the queue lands on the same track again.
   useEffect(() => {
     if (!(audio && track)) {
       return;
@@ -69,17 +88,17 @@ export function usePlayback(audio: HTMLAudioElement | null, track: Track | undef
     setCurrentTime(0);
     setDuration(0);
     if (wantsToPlayRef.current) {
-      audio.play().catch(() => setStatus("paused"));
+      startPlaying(audio);
     }
-  }, [audio, track]);
+  }, [audio, startPlaying, track, turn]);
 
   const play = useCallback(() => {
     if (!audio) {
       return;
     }
     wantsToPlayRef.current = true;
-    audio.play().catch(() => setStatus("paused"));
-  }, [audio]);
+    startPlaying(audio);
+  }, [audio, startPlaying]);
 
   const pause = useCallback(() => {
     wantsToPlayRef.current = false;

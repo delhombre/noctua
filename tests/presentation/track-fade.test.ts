@@ -51,6 +51,7 @@ describe("getTrackVolume", () => {
 
 describe("isInFadeWindow", () => {
   it("is true only while the volume ramps", () => {
+    expect(isInFadeWindow({ currentSeconds: 0, durationSeconds: 200 })).toBe(true);
     expect(isInFadeWindow({ currentSeconds: 0.5, durationSeconds: 200 })).toBe(true);
     expect(isInFadeWindow({ currentSeconds: 100, durationSeconds: 200 })).toBe(false);
     expect(isInFadeWindow({ currentSeconds: 198.5, durationSeconds: 200 })).toBe(true);

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getNextSleepMinutes, type SleepTimerState, toSleepTimerMs } from "@/presentation/sleep-timer";
 

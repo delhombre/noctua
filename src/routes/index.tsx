@@ -5,13 +5,16 @@ import { trackPageRequestSchema } from "@/application/track-page-request";
 import { pickStartOffset } from "@/domain/catalog-position";
 import { siteUrl, trackSources } from "@/infrastructure/composition.server";
 import { Player } from "@/presentation/components/player";
+import type { LoadTracks } from "@/presentation/hooks/use-playlist";
 
 const PAGE_SIZE = 10;
 
-/** A page of tracks, read on the server so the Jamendo key never reaches the browser. */
+/** A page of tracks, read on the server: the browser never calls Jamendo's API itself. */
 const fetchTracks = createServerFn({ method: "GET" })
   .validator(trackPageRequestSchema)
   .handler(({ data }) => findTracks(trackSources(), data));
+
+const loadTracks: LoadTracks = (page) => fetchTracks({ data: page });
 
 const loadHome = createServerFn({ method: "GET" }).handler(async () => ({
   initialTracks: await findTracks(trackSources(), { limit: PAGE_SIZE, offset: pickStartOffset(Math.random) }),
@@ -39,7 +42,7 @@ function Home() {
 
   return (
     <main className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 sm:px-6">
-      <Player initialTracks={initialTracks} loadTracks={(page) => fetchTracks({ data: page })} />
+      <Player initialTracks={initialTracks} loadTracks={loadTracks} />
     </main>
   );
 }

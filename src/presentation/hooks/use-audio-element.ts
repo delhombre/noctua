@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 
 /** The one audio element of the player, created in the browser after the first render. */
@@ -8,7 +6,8 @@ export function useAudioElement(): HTMLAudioElement | null {
 
   useEffect(() => {
     const element = new Audio();
-    element.preload = "auto";
+    // Only the length until the listener presses play: no stream is downloaded for a page left open.
+    element.preload = "metadata";
     setAudio(element);
 
     return () => {

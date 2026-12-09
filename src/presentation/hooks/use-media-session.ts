@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import type { Track } from "@/domain/track";
 import { toMediaMetadataInit } from "@/presentation/media-session";

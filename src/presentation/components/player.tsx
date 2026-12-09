@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import type { FoundTracks } from "@/application/find-tracks";
 import { pickBackgroundPalette } from "@/presentation/background-palette";
@@ -18,6 +16,7 @@ import { useShortcuts } from "@/presentation/hooks/use-shortcuts";
 import { useSleepTimer } from "@/presentation/hooks/use-sleep-timer";
 import { useTrackFades } from "@/presentation/hooks/use-track-fades";
 import { toMediaPlaybackState } from "@/presentation/media-session";
+import { isNextTrackDue } from "@/presentation/preload-timing";
 
 export interface PlayerProps {
   readonly initialTracks: FoundTracks;
@@ -28,14 +27,14 @@ export interface PlayerProps {
 export function Player({ initialTracks, loadTracks }: PlayerProps) {
   const audio = useAudioElement();
   const playlist = usePlaylist(initialTracks, loadTracks);
-  const playback = usePlayback(audio, playlist.track, playlist.goToNext);
+  const playback = usePlayback({ audio, onEnded: playlist.goToNext, track: playlist.track, turn: playlist.turn });
   const sleepTimer = useSleepTimer(playback.stop);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isBackgroundOn, setIsBackgroundOn] = useState(false);
   const [backgroundShuffle, setBackgroundShuffle] = useState(0);
 
   useTrackFades(audio);
-  usePreloadedTrack(playlist.nextTrack);
+  usePreloadedTrack(isNextTrackDue(playback) ? playlist.nextTrack : undefined);
 
   const { markHeard, track } = playlist;
   useEffect(() => {

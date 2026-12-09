@@ -11,4 +11,9 @@ describe("localCatalog", () => {
       "/audio/noctua-03.mp3",
     ]);
   });
+
+  it("pages like a real catalogue, so the offset the listener keeps never runs away", async () => {
+    expect(await localCatalog.listTracks({ limit: 2, offset: 1, tags: [] })).toHaveLength(2);
+    expect(await localCatalog.listTracks({ limit: 10, offset: 3, tags: [] })).toEqual([]);
+  });
 });

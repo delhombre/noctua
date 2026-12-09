@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import { getShortcutAction, type ShortcutAction } from "@/presentation/shortcuts";
 

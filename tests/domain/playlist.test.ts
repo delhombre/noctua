@@ -18,11 +18,20 @@ describe("playlist", () => {
     expect(currentTrack(createPlaylist([]))).toBeUndefined();
   });
 
-  it("moves forward and stays on the last track", () => {
+  it("moves forward, then starts the queue over rather than going silent", () => {
     const playlist = createPlaylist([track("a"), track("b")]);
 
     expect(currentTrack(skipForward(playlist))?.id).toBe("b");
-    expect(currentTrack(skipForward(skipForward(playlist)))?.id).toBe("b");
+    expect(currentTrack(skipForward(skipForward(playlist)))?.id).toBe("a");
+  });
+
+  it("starts over from the oldest track it still holds", () => {
+    const atEnd = skipForward(
+      skipForward(skipForward(createPlaylist([track("a"), track("b"), track("c"), track("d")])))
+    );
+
+    expect(atEnd.tracks.map(({ id }) => id)).toEqual(["b", "c", "d"]);
+    expect(currentTrack(skipForward(atEnd))?.id).toBe("b");
   });
 
   it("moves back and stays on the first track", () => {

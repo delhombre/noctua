@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FoundTracks } from "@/application/find-tracks";
 import type { TrackPageRequest } from "@/application/track-page-request";
@@ -16,67 +14,77 @@ import {
 } from "@/domain/playlist";
 import type { TrackId } from "@/domain/track";
 import { readHeardTracks, writeHeardTracks } from "@/presentation/heard-tracks-storage";
-import { nextRefillDelay } from "@/presentation/refill-backoff";
+import {
+  type RefillOutcome,
+  recordRefill,
+  startRefillSchedule,
+  waitBeforeRefill,
+} from "@/presentation/refill-schedule";
 
 export type LoadTracks = (page: TrackPageRequest) => Promise<FoundTracks>;
 
 const PAGE_SIZE = 10;
+
+/** One move through the queue. `turn` changes on every move, also when it lands on the same track. */
+interface QueueState {
+  readonly playlist: Playlist;
+  readonly turn: number;
+}
 
 /**
  * The listener's queue: starts from the tracks the page was rendered with, fetches the next page
  * before the queue runs dry, and leaves out what this browser has already heard.
  */
 export function usePlaylist(initial: FoundTracks, loadTracks: LoadTracks) {
-  const [playlist, setPlaylist] = useState<Playlist>(() => createPlaylist(initial.tracks));
+  const [queue, setQueue] = useState<QueueState>(() => ({ playlist: createPlaylist(initial.tracks), turn: 0 }));
   const [attempt, setAttempt] = useState(0);
-  const playlistRef = useRef(playlist);
-  playlistRef.current = playlist;
-  const nextOffsetRef = useRef(initial.nextOffset);
+  const playlistRef = useRef(queue.playlist);
+  playlistRef.current = queue.playlist;
+  const scheduleRef = useRef(startRefillSchedule(initial.nextOffset));
   const heardRef = useRef<HeardTracks>([]);
   const isLoadingRef = useRef(false);
-  const retryAtRef = useRef(0);
-  const delayRef = useRef<number | undefined>(undefined);
 
+  // The history lives in this browser only, so the first page is sorted once it can be read.
   useEffect(() => {
     heardRef.current = readHeardTracks(window.localStorage);
+    setQueue((current) =>
+      current.turn === 0
+        ? { playlist: createPlaylist(chooseTracksToQueue(current.playlist.tracks, heardRef.current)), turn: 0 }
+        : current
+    );
   }, []);
 
-  const wantsMore = needsMoreTracks(playlist);
+  const wantsMore = needsMoreTracks(queue.playlist);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-runs the effect once a request settles, even when the queue did not change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-runs the effect once a request settles or a wait ends, even when the queue did not change.
   useEffect(() => {
     if (!wantsMore || isLoadingRef.current) {
       return;
     }
 
-    const wait = retryAtRef.current - Date.now();
+    const wait = waitBeforeRefill(scheduleRef.current, Date.now());
     if (wait > 0) {
       const timeoutId = window.setTimeout(() => setAttempt((count) => count + 1), wait);
       return () => window.clearTimeout(timeoutId);
     }
 
+    const settle = (outcome: RefillOutcome) => {
+      scheduleRef.current = recordRefill(scheduleRef.current, outcome, Date.now());
+    };
+
     isLoadingRef.current = true;
-    loadTracks({ limit: PAGE_SIZE, offset: nextOffsetRef.current })
+    loadTracks({ limit: PAGE_SIZE, offset: scheduleRef.current.offset })
       .then((found) => {
-        nextOffsetRef.current = found.nextOffset;
         const queued = chooseTracksToQueue(found.tracks, heardRef.current);
-        if (appendTracks(playlistRef.current, queued) === playlistRef.current) {
-          scheduleRetry();
-          return;
-        }
-        delayRef.current = undefined;
-        setPlaylist((current) => appendTracks(current, queued));
+        const grown = appendTracks(playlistRef.current, queued);
+        settle({ kind: grown === playlistRef.current ? "nothing-new" : "added", nextOffset: found.nextOffset });
+        setQueue((current) => ({ playlist: appendTracks(current.playlist, queued), turn: current.turn }));
       })
-      .catch(scheduleRetry)
+      .catch(() => settle({ kind: "failed" }))
       .finally(() => {
         isLoadingRef.current = false;
         setAttempt((count) => count + 1);
       });
-
-    function scheduleRetry() {
-      delayRef.current = nextRefillDelay(delayRef.current);
-      retryAtRef.current = Date.now() + delayRef.current;
-    }
   }, [attempt, loadTracks, wantsMore]);
 
   const markHeard = useCallback((id: TrackId) => {
@@ -84,16 +92,20 @@ export function usePlaylist(initial: FoundTracks, loadTracks: LoadTracks) {
     writeHeardTracks(window.localStorage, heardRef.current);
   }, []);
 
-  const goToNext = useCallback(() => setPlaylist(skipForward), []);
-  const goToPrevious = useCallback(() => setPlaylist(skipBack), []);
+  const move = useCallback((step: (playlist: Playlist) => Playlist) => {
+    setQueue((current) => ({ playlist: step(current.playlist), turn: current.turn + 1 }));
+  }, []);
+  const goToNext = useCallback(() => move(skipForward), [move]);
+  const goToPrevious = useCallback(() => move(skipBack), [move]);
 
   return {
-    canNavigate: playlist.tracks.length > 1,
+    canNavigate: queue.playlist.tracks.length > 1,
     goToNext,
     goToPrevious,
     markHeard,
-    nextTrack: upcomingTracks(playlist, 1)[0],
-    track: currentTrack(playlist),
-    upcoming: upcomingTracks(playlist, 5),
+    nextTrack: upcomingTracks(queue.playlist, 1)[0],
+    track: currentTrack(queue.playlist),
+    turn: queue.turn,
+    upcoming: upcomingTracks(queue.playlist, 5),
   };
 }

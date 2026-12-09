@@ -1,9 +1,7 @@
-"use client";
-
 import { useEffect } from "react";
 import type { Track } from "@/domain/track";
 
-/** Starts downloading the next track, so it begins without a wait when its turn comes. */
+/** Downloads the next track once it is given, so it begins without a wait when its turn comes. */
 export function usePreloadedTrack(track: Track | undefined) {
   useEffect(() => {
     if (!track) {

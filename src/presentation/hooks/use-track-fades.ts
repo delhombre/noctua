@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { getTrackVolume, isInFadeWindow } from "@/presentation/track-fade";
 

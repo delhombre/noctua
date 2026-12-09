@@ -10,5 +10,5 @@ const LOCAL_TRACKS: readonly Track[] = [1, 2, 3].map((number) => ({
 
 /** The three tracks shipped in `public/audio`, played when Jamendo has nothing to give. */
 export const localCatalog: MusicCatalog = {
-  listTracks: ({ limit }) => Promise.resolve(LOCAL_TRACKS.slice(0, limit)),
+  listTracks: ({ limit, offset }) => Promise.resolve(LOCAL_TRACKS.slice(offset, offset + limit)),
 };

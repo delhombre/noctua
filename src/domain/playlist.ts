@@ -21,9 +21,10 @@ export const upcomingTracks = (playlist: Playlist, count: number): readonly Trac
 export const needsMoreTracks = (playlist: Playlist): boolean =>
   playlist.tracks.length - playlist.index - 1 <= REFILL_THRESHOLD;
 
+/** Past the last track, the queue starts over from the oldest track it holds: a repeat beats silence. */
 export const skipForward = (playlist: Playlist): Playlist => {
   if (playlist.index + 1 >= playlist.tracks.length) {
-    return playlist;
+    return { index: 0, tracks: playlist.tracks };
   }
 
   return dropOldTracks({ index: playlist.index + 1, tracks: playlist.tracks });

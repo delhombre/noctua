@@ -55,8 +55,6 @@ export const getTrackVolume = (params: { currentSeconds: number; durationSeconds
   return Math.min(fadeIn, fadeOut);
 };
 
-/** True while the volume is moving: the first moment or the last seconds of the track. */
-export const isInFadeWindow = (params: { currentSeconds: number; durationSeconds?: number | undefined }): boolean => {
-  const volume = getTrackVolume(params);
-  return volume > 0 && volume < 1;
-};
+/** True while the volume is below full: the very start, the first moment or the last seconds of the track. */
+export const isInFadeWindow = (params: { currentSeconds: number; durationSeconds?: number | undefined }): boolean =>
+  getTrackVolume(params) < 1;

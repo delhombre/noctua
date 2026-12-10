@@ -1,259 +1,166 @@
-import { motion } from "motion/react";
+import type { ReactNode } from "react";
 
-export function PlaybackDock({
-  canNavigate,
-  isFocusMode,
-  isMuted,
-  isRandomBackground,
-  isPlaying,
-  sleepMinutes,
-  onBack,
-  onFocus,
-  onForward,
-  onStop,
-  onToggleSleep,
-  onToggleMute,
-  onToggleRandomBackground,
-}: {
-  canNavigate: boolean;
-  isFocusMode: boolean;
-  isMuted: boolean;
-  isRandomBackground: boolean;
-  isPlaying: boolean;
-  sleepMinutes: number | null;
-  onBack: () => void;
-  onFocus: () => void;
-  onForward: () => void;
-  onStop: () => void;
-  onToggleSleep: () => void;
-  onToggleMute: () => void;
-  onToggleRandomBackground: () => void;
-}) {
+export interface PlaybackDockProps {
+  readonly canNavigate: boolean;
+  readonly isMuted: boolean;
+  readonly onBack: () => void;
+  readonly onFocus: () => void;
+  readonly onForward: () => void;
+  readonly onStop: () => void;
+  readonly onToggleMute: () => void;
+  readonly onToggleSleep: () => void;
+  readonly sleepMinutes: number | null;
+}
+
+/** The secondary controls: each one labelled, reachable by keyboard and at least 44 px wide. */
+export function PlaybackDock(props: PlaybackDockProps) {
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/5 bg-bg-subtle/70 px-2.5 py-2 text-content-emphasis shadow-lg backdrop-blur sm:bottom-6 sm:gap-2 sm:px-3">
-      <motion.button
-        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
-        disabled={!canNavigate}
-        onClick={onBack}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={canNavigate ? { scale: 1.04 } : {}}
-        whileTap={canNavigate ? { scale: 0.96 } : {}}
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-0 rounded-full border border-white/6 bg-bg-subtle/70 p-1.5 text-content-emphasis shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md sm:bottom-6 sm:gap-1">
+      <DockButton
+        disabled={!props.canNavigate}
+        hint="←"
+        label="Previous track"
+        onClick={props.onBack}
+        shortcut="ArrowLeft"
       >
         <ArrowGlyph direction="left" />
-      </motion.button>
-      <motion.button
-        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed sm:size-10"
-        disabled={!isPlaying}
-        onClick={onStop}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={isPlaying ? { scale: 1.04 } : {}}
-        whileTap={isPlaying ? { scale: 0.96 } : {}}
-      >
-        <svg
-          aria-hidden="true"
-          className="size-3.5 transition-transform duration-300 ease-out group-hover:scale-105 sm:size-4"
-          viewBox="0 0 24 24"
-        >
+      </DockButton>
+      <DockButton label="Stop" onClick={props.onStop}>
+        <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
           <rect fill="currentColor" height="12" rx="2" width="12" x="6" y="6" />
         </svg>
-      </motion.button>
-      <motion.button
-        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
-        disabled={!canNavigate}
-        onClick={onForward}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={canNavigate ? { scale: 1.04 } : {}}
-        whileTap={canNavigate ? { scale: 0.96 } : {}}
+      </DockButton>
+      <DockButton
+        disabled={!props.canNavigate}
+        hint="→"
+        label="Next track"
+        onClick={props.onForward}
+        shortcut="ArrowRight"
       >
         <ArrowGlyph direction="right" />
-      </motion.button>
-      <motion.button
-        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
-        onClick={onToggleMute}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
+      </DockButton>
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/10" />
+      <DockButton hint="M" isPressed={props.isMuted} label="Mute" onClick={props.onToggleMute} shortcut="M">
+        <VolumeGlyph isMuted={props.isMuted} />
+      </DockButton>
+      <DockButton
+        hint={props.sleepMinutes === null ? "T" : `${props.sleepMinutes} min left · T`}
+        isPressed={props.sleepMinutes !== null}
+        label="Sleep timer"
+        onClick={props.onToggleSleep}
+        shortcut="T"
       >
-        <VolumeGlyph isMuted={isMuted} />
-      </motion.button>
-      <motion.button
-        className="group relative flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
-        onClick={onToggleSleep}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
-      >
-        <SleepGlyph isActive={sleepMinutes !== null} />
-        {sleepMinutes ? (
-          <span className="absolute -top-1 -right-1 inline-flex min-w-6.5 items-center justify-center rounded-full bg-bg-subtle/80 px-1.5 py-0.5 font-semibold text-[9px] text-content-emphasis/80 shadow-[0_0_8px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
-            {sleepMinutes}m
+        <SleepGlyph isActive={props.sleepMinutes !== null} />
+        {props.sleepMinutes === null ? null : (
+          <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-6 items-center justify-center rounded-full bg-content-emphasis px-1 font-semibold text-[9px] text-bg-default tabular-nums leading-4">
+            {props.sleepMinutes}
           </span>
-        ) : null}
-      </motion.button>
-      <motion.button
-        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
-        onClick={onFocus}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
-      >
-        <FocusGlyph isActive={isFocusMode} />
-      </motion.button>
-      <motion.button
-        className="group flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg-default/20 transition hover:bg-bg-default/35 sm:size-10"
-        onClick={onToggleRandomBackground}
-        transition={{ damping: 22, stiffness: 320, type: "spring" }}
-        type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
-      >
-        <ThemeGlyph isActive={isRandomBackground} />
-      </motion.button>
+        )}
+      </DockButton>
+      <DockButton hint="F" label="Focus mode" onClick={props.onFocus} shortcut="F">
+        <FocusGlyph />
+      </DockButton>
     </div>
+  );
+}
+
+interface DockButtonProps {
+  readonly children: ReactNode;
+  readonly disabled?: boolean;
+  /** Shown after the label in the tooltip: the shortcut, or a state like the minutes left. */
+  readonly hint?: string;
+  /** For toggles: announced as pressed, and drawn brighter. */
+  readonly isPressed?: boolean;
+  /** Fixed for toggles: `aria-pressed` carries the state. */
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly shortcut?: string;
+}
+
+function DockButton({ children, disabled = false, hint, isPressed, label, onClick, shortcut }: DockButtonProps) {
+  return (
+    <button
+      aria-keyshortcuts={shortcut}
+      aria-label={label}
+      aria-pressed={isPressed}
+      className="noctua-control noctua-pressable group relative flex size-11 cursor-pointer items-center justify-center rounded-full text-content-emphasis/80 outline-none hover:bg-white/8 hover:text-content-emphasis focus-visible:ring-2 focus-visible:ring-white/40 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-white/12 aria-pressed:text-content-emphasis"
+      disabled={disabled}
+      onClick={onClick}
+      // A mouse click must not keep focus: Space would then press this button instead of playing.
+      onMouseDown={(event) => event.preventDefault()}
+      type="button"
+    >
+      {children}
+      <span
+        aria-hidden="true"
+        className="noctua-tooltip absolute bottom-full left-1/2 mb-2 whitespace-nowrap rounded-md bg-bg-inverted px-2 py-1 font-medium text-[11px] text-bg-default shadow-lg"
+      >
+        {label}
+        {hint ? <span className="ml-1.5 text-bg-default/50">{hint}</span> : null}
+      </span>
+    </button>
   );
 }
 
 function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
   return (
-    <div
-      className={`group flex size-full cursor-pointer items-center justify-center ${
-        direction === "left" ? "-scale-x-100" : ""
-      }`}
-    >
-      <div className="relative grid cursor-pointer items-center justify-center">
-        <svg
-          aria-hidden="true"
-          className="size-3.5 transition-all duration-500 ease-out group-hover:translate-x-px sm:size-4"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <path d="M9 6l6 6-6 6" />
-        </svg>
-        <div className="absolute right-1.25 h-0.5 w-2 origin-right scale-x-0 rounded-[1px] bg-current transition-all duration-300 ease-out group-hover:right-1 group-hover:scale-x-100 sm:right-1.5 sm:w-2.5 sm:group-hover:right-1.25" />
-      </div>
-    </div>
-  );
-}
-
-function ThemeGlyph({ isActive }: { isActive: boolean }) {
-  return (
     <svg
       aria-hidden="true"
-      className="size-3.5 transition-transform duration-300 ease-out group-hover:rotate-12 group-hover:scale-105 sm:size-4"
+      className={`size-4 transition-transform duration-150 ease-out ${
+        direction === "left" ? "group-hover:-translate-x-px" : "group-hover:translate-x-px"
+      }`}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
       viewBox="0 0 24 24"
     >
-      <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" strokeWidth="1.5" />
-      <circle
-        className="transition-opacity duration-300 ease-out group-hover:opacity-90"
-        cx="12"
-        cy="12"
-        fill="currentColor"
-        opacity={isActive ? 0.9 : 0.4}
-        r="4"
-      />
+      <path d={direction === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
     </svg>
   );
 }
 
 function VolumeGlyph({ isMuted }: { isMuted: boolean }) {
   return (
-    <motion.div
-      animate={{ rotate: isMuted ? [0, -15, 5, -2, 0] : 0, scale: isMuted ? 0.98 : 1 }}
-      className="relative flex size-4 items-center justify-center sm:size-5"
-      initial={false}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-    >
-      <svg aria-hidden="true" className="size-3.5 sm:size-4" viewBox="0 0 24 24">
-        <path
-          d="M12.5 5.5a1 1 0 0 0-1.7-.7L7.6 8H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.6l3.2 3.2a1 1 0 0 0 1.7-.7v-13Z"
-          fill="currentColor"
-        />
-        <motion.path
-          animate={{ opacity: isMuted ? 0 : 1 }}
-          d="M16 9a4 4 0 0 1 0 6"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="2"
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="-rotate-45 overflow-hidden">
-          <motion.div
-            animate={{ scaleY: isMuted ? 1 : 0 }}
-            className="h-4.5 w-fit rounded-full"
-            style={{ transformOrigin: "top" }}
-            transition={{
-              duration: isMuted ? 0.18 : 0.08,
-              ease: "easeInOut",
-            }}
-          >
-            <div className="flex h-full w-[3.5px] items-center justify-center rounded-full bg-bg-default">
-              <div className="h-full w-[1.5px] rounded-full bg-content-emphasis" />
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function SleepGlyph({ isActive }: { isActive: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="size-3.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:rotate-6 sm:size-4"
-      viewBox="0 0 24 24"
-    >
-      <path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5A7 7 0 0 1 14.5 3.5z" fill="currentColor" opacity={isActive ? 1 : 0.85} />
-      <circle
-        className="transition-opacity duration-300 ease-out group-hover:opacity-100"
-        cx="18.5"
-        cy="8"
+    <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 24 24">
+      <path
+        d="M12.5 5.5a1 1 0 0 0-1.7-.7L7.6 8H5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.6l3.2 3.2a1 1 0 0 0 1.7-.7v-13Z"
         fill="currentColor"
-        opacity={isActive ? 0.75 : 0.6}
-        r="1"
+      />
+      <path
+        className="transition-opacity duration-150"
+        d="M16 9a4 4 0 0 1 0 6"
+        opacity={isMuted ? 0 : 1}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="2"
+      />
+      <path
+        className="transition-opacity duration-150"
+        d="M16 9.5l5 5m0-5l-5 5"
+        opacity={isMuted ? 1 : 0}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="2"
       />
     </svg>
   );
 }
 
-function FocusGlyph({ isActive }: { isActive: boolean }) {
+function SleepGlyph({ isActive }: { isActive: boolean }) {
   return (
-    <svg
-      aria-hidden="true"
-      className="size-3.5 transition-transform duration-300 ease-out group-hover:scale-105 sm:size-4"
-      viewBox="0 0 24 24"
-    >
-      <rect
-        fill="none"
-        height="14"
-        opacity={isActive ? 1 : 0.85}
-        rx="3"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        width="14"
-        x="5"
-        y="5"
-      />
-      <circle
-        className="transition-opacity duration-300 ease-out group-hover:opacity-90"
-        cx="12"
-        cy="12"
-        fill="currentColor"
-        opacity={isActive ? 0.9 : 0.7}
-        r="2.5"
-      />
+    <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
+      <path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5A7 7 0 0 1 14.5 3.5z" fill="currentColor" opacity={isActive ? 1 : 0.85} />
+    </svg>
+  );
+}
+
+function FocusGlyph() {
+  return (
+    <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
+      <rect fill="none" height="14" rx="3" stroke="currentColor" strokeWidth="1.5" width="14" x="5" y="5" />
+      <circle cx="12" cy="12" fill="currentColor" opacity={0.8} r="2.5" />
     </svg>
   );
 }

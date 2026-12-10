@@ -1,4 +1,4 @@
-export type ShortcutAction = "toggle-play" | "next" | "prev" | "mute" | "focus" | "sleep" | null;
+export type ShortcutAction = "toggle-play" | "next" | "prev" | "mute" | "focus" | "exit-focus" | "sleep" | null;
 
 export interface ShortcutInput {
   altKey?: boolean;
@@ -29,7 +29,8 @@ export const getShortcutAction = (input: ShortcutInput): ShortcutAction => {
   const key = input.key.toLowerCase();
 
   if (key === " ") {
-    return "toggle-play";
+    // A focused button already acts on Space: playing too would undo its own press.
+    return input.targetTag?.toLowerCase() === "button" ? null : "toggle-play";
   }
 
   if (key === "arrowright") {
@@ -50,6 +51,10 @@ export const getShortcutAction = (input: ShortcutInput): ShortcutAction => {
 
   if (key === "t") {
     return "sleep";
+  }
+
+  if (key === "escape") {
+    return "exit-focus";
   }
 
   return null;

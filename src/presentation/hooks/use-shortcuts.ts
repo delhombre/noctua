@@ -19,7 +19,8 @@ export function useShortcuts(handlers: ShortcutHandlers) {
         targetTag: event.target instanceof HTMLElement ? event.target.tagName : undefined,
       });
 
-      if (action) {
+      // A held key repeats: one press is one action.
+      if (action && !event.repeat) {
         event.preventDefault();
         handlersRef.current[action]();
       }

@@ -1,6 +1,6 @@
-export type BackgroundPalette = readonly [string, string, string, string, string];
+export type TrackPalette = readonly [string, string, string, string, string];
 
-const PALETTES: readonly BackgroundPalette[] = [
+const PALETTES: readonly TrackPalette[] = [
   ["#8d7dca", "#606080", "#2c2b36", "#1b1a22", "#3f3556"],
   ["#80ffc3", "#a6574e", "#00298a", "#0a182e", "#1b0e12"],
   ["#f57ff3", "#58426e", "#210c1c", "#3b1f35", "#12070b"],
@@ -9,9 +9,9 @@ const PALETTES: readonly BackgroundPalette[] = [
   ["#a0728e", "#3a2b35", "#180f14", "#5b4152", "#2b1c23"],
 ];
 
-/** A palette for the moving background, stable for a given track and shuffle. */
-export function pickBackgroundPalette(trackId: string, shuffle: number): BackgroundPalette {
-  let hash = shuffle;
+/** A track's own colours, for its cover tile and the glow behind the player. Stable per track. */
+export function pickTrackPalette(trackId: string): TrackPalette {
+  let hash = 0;
   for (const character of trackId) {
     hash = (hash * 31 + character.charCodeAt(0)) % 1_000_003;
   }

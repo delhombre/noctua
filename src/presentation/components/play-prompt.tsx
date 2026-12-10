@@ -10,7 +10,7 @@ export function PlayPrompt({ isVisible }: { isVisible: boolean }) {
       <span className="whitespace-nowrap text-[11px] text-content-default/60 uppercase tracking-[0.2em]">
         Press play
       </span>
-      <span className="hidden items-center gap-1.5 text-[11px] text-content-default/40 [@media(pointer:fine)]:flex">
+      <span className="pointer-fine:flex hidden items-center gap-1.5 text-[11px] text-content-default/40">
         or
         <kbd className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-sans text-[10px] text-content-default/60">
           Space

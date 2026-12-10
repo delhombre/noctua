@@ -20,16 +20,18 @@ export interface MusicToggleButtonProps {
  */
 export function MusicToggleButton({ isLoading, isPlaying, onPause, onPlay }: MusicToggleButtonProps) {
   const swap =
-    "absolute inset-0 m-auto transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.25,0.1,0,1)]";
+    "absolute inset-0 m-auto transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.25,0.1,0,1)]";
   const shown = "scale-100 opacity-100 blur-none";
   const hidden = "scale-30 opacity-0 blur-[3px]";
 
   return (
     <button
-      aria-label={isPlaying ? "Pause (Space)" : "Play (Space)"}
+      aria-keyshortcuts="Space"
+      aria-label={isPlaying ? "Pause" : "Play"}
       className="noctua-pressable relative flex size-16 cursor-pointer items-center justify-center rounded-full bg-bg-inverted text-bg-default shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_12px_40px_rgba(255,255,255,0.08)] outline-none hover:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_12px_48px_rgba(255,255,255,0.16)] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-4 focus-visible:ring-offset-bg-default"
       data-playing={isPlaying && !isLoading}
       onClick={isPlaying ? onPause : onPlay}
+      onMouseDown={(event) => event.preventDefault()}
       type="button"
     >
       <svg

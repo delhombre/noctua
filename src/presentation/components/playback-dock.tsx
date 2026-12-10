@@ -2,9 +2,7 @@ import type { ReactNode } from "react";
 
 export interface PlaybackDockProps {
   readonly canNavigate: boolean;
-  readonly isFocusMode: boolean;
   readonly isMuted: boolean;
-  readonly isPlaying: boolean;
   readonly isRandomBackground: boolean;
   readonly onBack: () => void;
   readonly onFocus: () => void;
@@ -19,30 +17,40 @@ export interface PlaybackDockProps {
 /** The secondary controls: each one labelled, reachable by keyboard and at least 44 px wide. */
 export function PlaybackDock(props: PlaybackDockProps) {
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/6 bg-bg-subtle/70 p-1.5 text-content-emphasis shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md sm:bottom-6">
-      <DockButton disabled={!props.canNavigate} label="Previous track (←)" onClick={props.onBack}>
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-0 rounded-full border border-white/6 bg-bg-subtle/70 p-1.5 text-content-emphasis shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md sm:bottom-6 sm:gap-1">
+      <DockButton
+        disabled={!props.canNavigate}
+        hint="←"
+        label="Previous track"
+        onClick={props.onBack}
+        shortcut="ArrowLeft"
+      >
         <ArrowGlyph direction="left" />
       </DockButton>
-      <DockButton disabled={!props.isPlaying} label="Stop" onClick={props.onStop}>
+      <DockButton label="Stop" onClick={props.onStop}>
         <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
           <rect fill="currentColor" height="12" rx="2" width="12" x="6" y="6" />
         </svg>
       </DockButton>
-      <DockButton disabled={!props.canNavigate} label="Next track (→)" onClick={props.onForward}>
+      <DockButton
+        disabled={!props.canNavigate}
+        hint="→"
+        label="Next track"
+        onClick={props.onForward}
+        shortcut="ArrowRight"
+      >
         <ArrowGlyph direction="right" />
       </DockButton>
       <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/10" />
-      <DockButton
-        isPressed={props.isMuted}
-        label={props.isMuted ? "Unmute (M)" : "Mute (M)"}
-        onClick={props.onToggleMute}
-      >
+      <DockButton hint="M" isPressed={props.isMuted} label="Mute" onClick={props.onToggleMute} shortcut="M">
         <VolumeGlyph isMuted={props.isMuted} />
       </DockButton>
       <DockButton
+        hint={props.sleepMinutes === null ? "T" : `${props.sleepMinutes} min left · T`}
         isPressed={props.sleepMinutes !== null}
-        label={props.sleepMinutes === null ? "Sleep timer (T)" : `Stops in ${props.sleepMinutes} min (T)`}
+        label="Sleep timer"
         onClick={props.onToggleSleep}
+        shortcut="T"
       >
         <SleepGlyph isActive={props.sleepMinutes !== null} />
         {props.sleepMinutes === null ? null : (
@@ -51,8 +59,8 @@ export function PlaybackDock(props: PlaybackDockProps) {
           </span>
         )}
       </DockButton>
-      <DockButton isPressed={props.isFocusMode} label="Focus mode (F)" onClick={props.onFocus}>
-        <FocusGlyph isActive={props.isFocusMode} />
+      <DockButton hint="F" label="Focus mode" onClick={props.onFocus} shortcut="F">
+        <FocusGlyph />
       </DockButton>
       <DockButton isPressed={props.isRandomBackground} label="Ambient colours" onClick={props.onToggleRandomBackground}>
         <ThemeGlyph isActive={props.isRandomBackground} />
@@ -64,20 +72,27 @@ export function PlaybackDock(props: PlaybackDockProps) {
 interface DockButtonProps {
   readonly children: ReactNode;
   readonly disabled?: boolean;
+  /** Shown after the label in the tooltip: the shortcut, or a state like the minutes left. */
+  readonly hint?: string;
   /** For toggles: announced as pressed, and drawn brighter. */
   readonly isPressed?: boolean;
+  /** Fixed for toggles: `aria-pressed` carries the state. */
   readonly label: string;
   readonly onClick: () => void;
+  readonly shortcut?: string;
 }
 
-function DockButton({ children, disabled = false, isPressed, label, onClick }: DockButtonProps) {
+function DockButton({ children, disabled = false, hint, isPressed, label, onClick, shortcut }: DockButtonProps) {
   return (
     <button
+      aria-keyshortcuts={shortcut}
       aria-label={label}
       aria-pressed={isPressed}
       className="noctua-control noctua-pressable group relative flex size-11 cursor-pointer items-center justify-center rounded-full text-content-emphasis/80 outline-none hover:bg-white/8 hover:text-content-emphasis focus-visible:ring-2 focus-visible:ring-white/40 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-white/12 aria-pressed:text-content-emphasis"
       disabled={disabled}
       onClick={onClick}
+      // A mouse click must not keep focus: Space would then press this button instead of playing.
+      onMouseDown={(event) => event.preventDefault()}
       type="button"
     >
       {children}
@@ -86,6 +101,7 @@ function DockButton({ children, disabled = false, isPressed, label, onClick }: D
         className="noctua-tooltip absolute bottom-full left-1/2 mb-2 whitespace-nowrap rounded-md bg-bg-inverted px-2 py-1 font-medium text-[11px] text-bg-default shadow-lg"
       >
         {label}
+        {hint ? <span className="ml-1.5 text-bg-default/50">{hint}</span> : null}
       </span>
     </button>
   );
@@ -154,11 +170,11 @@ function SleepGlyph({ isActive }: { isActive: boolean }) {
   );
 }
 
-function FocusGlyph({ isActive }: { isActive: boolean }) {
+function FocusGlyph() {
   return (
     <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
       <rect fill="none" height="14" rx="3" stroke="currentColor" strokeWidth="1.5" width="14" x="5" y="5" />
-      <circle cx="12" cy="12" fill="currentColor" opacity={isActive ? 1 : 0.6} r="2.5" />
+      <circle cx="12" cy="12" fill="currentColor" opacity={0.8} r="2.5" />
     </svg>
   );
 }

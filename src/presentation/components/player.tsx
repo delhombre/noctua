@@ -104,9 +104,7 @@ export function Player({ initialTracks, loadTracks }: PlayerProps) {
         {isFocusMode ? null : (
           <PlaybackDock
             canNavigate={playlist.canNavigate}
-            isFocusMode={isFocusMode}
             isMuted={playback.isMuted}
-            isPlaying={playback.status === "playing"}
             isRandomBackground={isBackgroundOn}
             onBack={playlist.goToPrevious}
             onFocus={toggleFocus}

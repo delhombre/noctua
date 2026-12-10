@@ -53,13 +53,15 @@ Conventional Commit, open the PR.
 ```bash
 pnpm dev                 # http://localhost:3004, secrets from .dev.vars
 pnpm lint | check-types | test
-pnpm build:staging && pnpm run deploy      # or build:production
+pnpm build:staging && pnpm run deploy      # by hand, if CI is down; or build:production
 ```
 
 ## Guardrails
 
-- No workflow deploys: CI only validates. Deploys are by hand. Production is the `noctua-prod`
-  Worker and does not move without Bruno's go.
+- `.github/workflows/ci.yaml` validates every pull request, ships each merge on main to
+  `noctua-staging`, and ships `noctua-prod` only when Bruno runs the workflow by hand ("Run
+  workflow" on main). The CI budget is one minute. The Cloudflare token lives in the GitHub
+  environments `staging` and `production`, never in the repo. A hand deploy from a Mac still works.
 - The only secret is `JAMENDO_CLIENT_ID`, set on the Worker and in `.dev.vars` (`.dev.vars.example`).
 - Jamendo's API is free for non-commercial use only: no ads, no paywall without their licence.
 - Work on a feature branch; never push WIP to `main`. The hooks enforce this.

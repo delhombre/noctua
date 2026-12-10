@@ -1,15 +1,19 @@
 # noctua
 
-A night music player. It pulls tracks from Jamendo (falling back to bundled local tracks)
-and plays them behind an ambient, slowly shifting background.
+A night music player. It plays calm Creative Commons music from Jamendo (three bundled tracks
+when Jamendo has nothing) behind an ambient, slowly shifting background.
 
-Next.js 16, run on Cloudflare Workers through vinext. Moved out of the
+TanStack Start on Cloudflare Workers. The Worker holds no state: it reads a page of the Jamendo
+catalogue for the browser, and each browser keeps its own listening history. Moved out of the
 `brunodogbase.tech` monorepo on 2026-12-09 with its history.
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:3004
-pnpm test
+cp .dev.vars.example .dev.vars   # add a Jamendo client id, or leave it empty for the local tracks
+pnpm dev                         # http://localhost:3004
+pnpm lint && pnpm check-types && pnpm test
 ```
 
-See `.env.example` for the environment variables and `CLAUDE.md` for conventions.
+Deploy by hand: `pnpm build:staging` (or `build:production`), then `pnpm deploy`.
+
+`CLAUDE.md` holds the conventions and the layers.

@@ -20,7 +20,7 @@ You are a **TDD practitioner**. You turn behaviour into executable specification
 
 ## Repo conventions (match exactly)
 
-- **Vitest**. Mirror the existing setup of the target app (`apps/site/vitest.config.ts`, `apps/www/vitest.config.ts`): check its `tsconfig` paths for the `@` alias.
+- **Vitest**. Mirror the existing `vitest.config.ts`: `@` resolves to `./src`, tests live in `tests/` and mirror the layers of `src/`.
 - Test files: `tests/unit/**/*.{test,spec}.{ts,tsx}`. Component tests use `@testing-library/react` + the app's `NextIntlClientProvider` wrapper.
 - Write `describe`/`it` descriptions in **French** when matching that app's convention; keep them behavioural ("route vers le cache pour une salutation").
 - For mutation-resistance: ensure a test would fail if a boundary operator or constant were changed.

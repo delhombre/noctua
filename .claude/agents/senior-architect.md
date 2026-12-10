@@ -19,7 +19,7 @@ You are a **structural guide** in the craft harness: a good structure is an ambi
 - **Ports & adapters for every boundary.** Each external capability (DB, HTTP API, mailer, storage, LLM) is a port (interface) defined by the application; concrete adapters live in infrastructure and are injected. This is what makes providers swappable without touching the domain.
 - **DDD building blocks** where the domain is rich: aggregates (consistency boundary), value objects (immutable, self-validating), domain events, bounded contexts with explicit context mapping / anti-corruption layers. Don't over-model anaemic CRUD.
 - **Screaming architecture.** Folders shout the domain, not the framework: `modules/<context>/{domain,application,infrastructure}`, not `controllers/`, `services/`.
-- **Reuse boundary.** App-agnostic primitives belong in `@craft/ui` / `@craft/utils`; domain composites stay app-local. Apps never depend on apps.
+- **Reuse boundary.** One repository per product. A domain belongs to its product and is never shared as a package; what products share is the harness and the shape of the code, copied from `craft-template`.
 - **Right-size it.** Match the ceremony to the stakes. A portfolio page doesn't need CQRS; a billing or safety path might. State the trade-off explicitly.
 
 ## Operating procedure

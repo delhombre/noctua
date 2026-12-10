@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
+import { bindings, defineConfig, defineWorker, exports, triggers } from "cf/config";
 import { selectDeployTarget } from "./deploy-targets.ts";
 
 /**
@@ -16,6 +16,11 @@ export default defineConfig({
     env: {
       JAMENDO_CLIENT_ID: bindings.secret(),
       NOCTUA_SITE_URL: bindings.text(siteUrl),
+    },
+    exports: {
+      // The listener state of the Next.js version: deleting the namespace lets a Worker that ran it
+      // take the stateless build. Remove this line once staging and production have both shipped it.
+      ListenerStateObject: exports.durableObject({ state: "deleted" }),
     },
     name,
     observability: { enabled: true },

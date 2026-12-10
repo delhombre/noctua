@@ -1,65 +1,81 @@
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { describeLicense } from "@/domain/license";
 import type { Track, TrackCredit } from "@/domain/track";
+import { pickBackgroundPalette } from "@/presentation/background-palette";
 import { getPlaybackStatusLabel, type PlaybackStatus } from "@/presentation/playback-status";
 
-export function TrackInfoPanel({
-  isBuffering,
-  playbackStatus,
-  track,
-  upcomingTracks,
-}: {
-  isBuffering: boolean;
-  playbackStatus: PlaybackStatus;
-  track: Track;
-  upcomingTracks: readonly Track[];
-}) {
+export interface TrackInfoPanelProps {
+  readonly isBuffering: boolean;
+  readonly playbackStatus: PlaybackStatus;
+  readonly track: Track;
+  readonly upcomingTracks: readonly Track[];
+}
+
+/** A track change is occasional and worth noticing: the new one fades in where the old one was. */
+const SWAP_TRANSITION = { duration: 0.24, ease: [0.23, 1, 0.32, 1] } as const;
+
+export function TrackInfoPanel({ isBuffering, playbackStatus, track, upcomingTracks }: TrackInfoPanelProps) {
   return (
-    <div className="absolute top-4 left-1/2 z-10 flex w-[min(92vw,360px)] -translate-x-1/2 flex-col items-stretch gap-3 text-content-emphasis sm:top-8 sm:right-8 sm:left-auto sm:w-auto sm:translate-x-0 sm:items-end">
-      <NowPlayingCard isBuffering={isBuffering} playbackStatus={playbackStatus} track={track} />
+    <div className="absolute top-4 left-1/2 z-10 flex w-[min(92vw,340px)] -translate-x-1/2 flex-col gap-4 text-content-emphasis sm:top-8 sm:right-8 sm:left-auto sm:translate-x-0">
+      <section
+        aria-label="Now playing"
+        className="rounded-2xl border border-white/6 bg-bg-subtle/60 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-3"
+            exit={{ opacity: 0, transition: { duration: 0.15 }, y: -4 }}
+            initial={{ opacity: 0, y: 4 }}
+            key={track.id}
+            transition={SWAP_TRANSITION}
+          >
+            <TrackCover size="large" track={track} />
+            <div className="noctua-text-contrast flex min-w-0 flex-col">
+              <span className="text-[10px] text-content-default/50 uppercase tracking-[0.18em]">
+                {isBuffering ? "Loading" : getPlaybackStatusLabel(playbackStatus)}
+              </span>
+              <span className="truncate font-medium text-sm">{track.title}</span>
+              <span className="truncate text-content-default/60 text-xs">{track.artist}</span>
+              {track.credit ? <TrackCreditLine credit={track.credit} /> : null}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </section>
       {upcomingTracks.length > 0 ? <UpcomingTracksList tracks={upcomingTracks} /> : null}
     </div>
   );
 }
 
-function NowPlayingCard({
-  isBuffering,
-  playbackStatus,
-  track,
-}: {
-  isBuffering: boolean;
-  playbackStatus: PlaybackStatus;
-  track: Track;
-}) {
+/** The track's artwork, or, when Jamendo has none, a soft tile in the track's own colours. */
+function TrackCover({ size, track }: { size: "large" | "small"; track: Track }) {
+  const dimension = size === "large" ? 48 : 28;
+  const shape = size === "large" ? "size-12 rounded-xl" : "size-7 rounded-lg";
+
+  if (track.imageUrl) {
+    return (
+      <img
+        alt=""
+        className={`${shape} shrink-0 object-cover ring-1 ring-white/10`}
+        height={dimension}
+        src={track.imageUrl}
+        width={dimension}
+      />
+    );
+  }
+
+  const [first, second, third] = pickBackgroundPalette(track.id, 0);
   return (
-    <div className="flex w-full items-center gap-3 rounded-2xl border border-white/5 bg-bg-subtle/70 p-3 backdrop-blur sm:w-auto">
-      {track.imageUrl ? (
-        <img
-          alt={track.title}
-          className="size-12 rounded-xl object-cover"
-          height={48}
-          src={track.imageUrl}
-          width={48}
-        />
-      ) : (
-        <div className="flex size-12 items-center justify-center rounded-xl bg-bg-default/30 text-content-muted text-xs">
-          NOCTUA
-        </div>
-      )}
-      <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
-        <div className="flex items-center gap-2 text-content-muted text-xs uppercase tracking-wider sm:justify-end">
-          <span>{isBuffering ? "Buffering" : getPlaybackStatusLabel(playbackStatus)}</span>
-        </div>
-        <span className="font-medium text-sm">{track.title}</span>
-        <span className="text-content-muted text-xs">{track.artist}</span>
-        {track.credit ? <TrackCreditLine credit={track.credit} /> : null}
-      </div>
-    </div>
+    <span
+      aria-hidden="true"
+      className={`${shape} shrink-0 ring-1 ring-white/10`}
+      style={{ background: `radial-gradient(circle at 30% 25%, ${first}, ${second} 55%, ${third})` }}
+    />
   );
 }
 
 const creditLinkClass =
-  "underline decoration-white/20 underline-offset-2 transition-colors hover:text-content-emphasis hover:decoration-white/60";
+  "underline decoration-white/20 underline-offset-2 transition-colors duration-150 hover:text-content-emphasis hover:decoration-white/60";
 
 /** The licence and the Jamendo page of the track: Creative Commons BY asks every player to credit the work. */
 function TrackCreditLine({ credit }: { credit: TrackCredit }) {
@@ -71,7 +87,7 @@ function TrackCreditLine({ credit }: { credit: TrackCredit }) {
   }
 
   return (
-    <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-content-muted/70 sm:justify-end">
+    <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-content-default/40">
       {credit.licenseUrl ? (
         <a className={creditLinkClass} href={credit.licenseUrl} rel="noopener noreferrer" target="_blank">
           {licenseName}
@@ -89,38 +105,29 @@ function TrackCreditLine({ credit }: { credit: TrackCredit }) {
 
 function UpcomingTracksList({ tracks }: { tracks: readonly Track[] }) {
   return (
-    <div className="flex max-w-full gap-2 overflow-x-auto pr-1 pb-1 text-left sm:flex-col sm:overflow-visible sm:pr-0 sm:pb-0 sm:text-right">
-      {tracks.map((track) => (
-        <UpcomingTrackCard key={track.id} track={track} />
-      ))}
-    </div>
-  );
-}
-
-function UpcomingTrackCard({ track }: { track: Track }) {
-  return (
-    <motion.div
-      animate={{ opacity: 1, y: 0 }}
-      className="flex min-w-40 items-center justify-between gap-2 rounded-xl border border-white/5 bg-bg-default/20 px-3 py-2 text-content-muted sm:min-w-0"
-      initial={{ opacity: 0, y: 8 }}
-      layout
-      transition={{ duration: 0.35, ease: "easeOut" }}
-    >
-      {track.imageUrl ? (
-        <img alt={track.title} className="size-7 rounded-lg object-cover" height={28} src={track.imageUrl} width={28} />
-      ) : (
-        <div className="flex size-7 items-center justify-center rounded-lg bg-bg-default/40 text-[9px] text-content-muted">
-          NOCTUA
-        </div>
-      )}
-      <div className="noctua-text-contrast flex flex-col text-left sm:text-right">
-        <span className="wrap-break-word max-w-36 text-2xs text-content-muted/80 uppercase tracking-wider sm:max-w-28">
-          {track.title}
-        </span>
-        <span className="wrap-break-word max-w-36 text-2xs text-content-muted/60 uppercase tracking-wider sm:max-w-28">
-          {track.artist}
-        </span>
-      </div>
-    </motion.div>
+    <section aria-label="Up next" className="noctua-text-contrast hidden flex-col gap-1 px-1 sm:flex">
+      <h2 className="mb-1 text-[10px] text-content-default/40 uppercase tracking-[0.18em]">Up next</h2>
+      <ol className="flex flex-col gap-1">
+        <AnimatePresence initial={false} mode="popLayout">
+          {tracks.map((track) => (
+            <motion.li
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-2.5 py-1"
+              exit={{ opacity: 0, transition: { duration: 0.15 }, y: -4 }}
+              initial={{ opacity: 0, y: 4 }}
+              key={track.id}
+              layout="position"
+              transition={SWAP_TRANSITION}
+            >
+              <TrackCover size="small" track={track} />
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-content-default/70 text-xs">{track.title}</span>
+                <span className="truncate text-2xs text-content-default/40">{track.artist}</span>
+              </span>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ol>
+    </section>
   );
 }

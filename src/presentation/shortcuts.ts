@@ -29,7 +29,8 @@ export const getShortcutAction = (input: ShortcutInput): ShortcutAction => {
   const key = input.key.toLowerCase();
 
   if (key === " ") {
-    return "toggle-play";
+    // A focused button already acts on Space: playing too would undo its own press.
+    return input.targetTag?.toLowerCase() === "button" ? null : "toggle-play";
   }
 
   if (key === "arrowright") {

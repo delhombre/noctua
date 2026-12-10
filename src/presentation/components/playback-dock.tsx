@@ -3,13 +3,11 @@ import type { ReactNode } from "react";
 export interface PlaybackDockProps {
   readonly canNavigate: boolean;
   readonly isMuted: boolean;
-  readonly isRandomBackground: boolean;
   readonly onBack: () => void;
   readonly onFocus: () => void;
   readonly onForward: () => void;
   readonly onStop: () => void;
   readonly onToggleMute: () => void;
-  readonly onToggleRandomBackground: () => void;
   readonly onToggleSleep: () => void;
   readonly sleepMinutes: number | null;
 }
@@ -61,9 +59,6 @@ export function PlaybackDock(props: PlaybackDockProps) {
       </DockButton>
       <DockButton hint="F" label="Focus mode" onClick={props.onFocus} shortcut="F">
         <FocusGlyph />
-      </DockButton>
-      <DockButton isPressed={props.isRandomBackground} label="Ambient colours" onClick={props.onToggleRandomBackground}>
-        <ThemeGlyph isActive={props.isRandomBackground} />
       </DockButton>
     </div>
   );
@@ -122,15 +117,6 @@ function ArrowGlyph({ direction }: { direction: "left" | "right" }) {
       viewBox="0 0 24 24"
     >
       <path d={direction === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
-    </svg>
-  );
-}
-
-function ThemeGlyph({ isActive }: { isActive: boolean }) {
-  return (
-    <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="12" cy="12" fill="currentColor" opacity={isActive ? 1 : 0.4} r="4" />
     </svg>
   );
 }

@@ -1,4 +1,4 @@
-export type ShortcutAction = "toggle-play" | "next" | "prev" | "mute" | "focus" | "sleep" | null;
+export type ShortcutAction = "toggle-play" | "next" | "prev" | "mute" | "focus" | "exit-focus" | "sleep" | null;
 
 export interface ShortcutInput {
   altKey?: boolean;
@@ -51,6 +51,10 @@ export const getShortcutAction = (input: ShortcutInput): ShortcutAction => {
 
   if (key === "t") {
     return "sleep";
+  }
+
+  if (key === "escape") {
+    return "exit-focus";
   }
 
   return null;

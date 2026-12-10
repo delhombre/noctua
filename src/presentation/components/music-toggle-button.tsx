@@ -1,58 +1,101 @@
-/** Each bar keeps its own pace, so together they never move in step. */
-const BARS = [
-  { delay: 0, duration: 820 },
-  { delay: -360, duration: 640 },
-  { delay: -180, duration: 1040 },
-  { delay: -540, duration: 720 },
-  { delay: -90, duration: 900 },
-];
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
 
-export interface MusicToggleButtonProps {
-  readonly isLoading: boolean;
-  readonly isPlaying: boolean;
-  readonly onPause: () => void;
-  readonly onPlay: () => void;
-}
+const barsCount = 5;
+const getRandomHeights = () => Array.from({ length: barsCount }, () => Math.random() * 0.8 + 0.2);
 
 /**
- * The one primary control. Paused, it shows a play triangle; playing, five level bars that move in
- * CSS alone. Both glyphs stay mounted and cross-fade, so the swap animates in both directions.
+ * The play button, from Skiper UI's "Music toggle btn" (skiper25, free licence with attribution):
+ * a white pill whose bars dance while music plays and widens under the pointer. Kept as Bruno chose
+ * it; made a real button (label, focus ring, Space via the page shortcut).
  */
-export function MusicToggleButton({ isLoading, isPlaying, onPause, onPlay }: MusicToggleButtonProps) {
-  const swap =
-    "absolute inset-0 m-auto transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.25,0.1,0,1)]";
-  const shown = "scale-100 opacity-100 blur-none";
-  const hidden = "scale-30 opacity-0 blur-[3px]";
+export function MusicToggleButton({
+  isLoading = false,
+  isPlaying,
+  onPause,
+  onPlay,
+}: {
+  isLoading?: boolean;
+  isPlaying: boolean;
+  onPause: () => void;
+  onPlay: () => void;
+}) {
+  const [heights, setHeights] = useState(getRandomHeights());
+
+  useEffect(() => {
+    if (isPlaying) {
+      const waveformIntervalId = setInterval(() => {
+        setHeights(getRandomHeights());
+      }, 100);
+
+      return () => {
+        clearInterval(waveformIntervalId);
+      };
+    }
+
+    if (isLoading) {
+      const waveformIntervalId = setInterval(() => {
+        setHeights(Array.from({ length: barsCount }, () => Math.random() * 0.3 + 0.2));
+      }, 280);
+
+      return () => {
+        clearInterval(waveformIntervalId);
+      };
+    }
+
+    setHeights(Array.from({ length: barsCount }, () => 0.1));
+  }, [isLoading, isPlaying]);
+
+  const handleClick = () => {
+    if (isPlaying) {
+      onPause();
+      return;
+    }
+
+    onPlay();
+  };
 
   return (
-    <button
+    <motion.button
       aria-keyshortcuts="Space"
       aria-label={isPlaying ? "Pause" : "Play"}
-      className="noctua-pressable relative flex size-16 cursor-pointer items-center justify-center rounded-full bg-bg-inverted text-bg-default shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_12px_40px_rgba(255,255,255,0.08)] outline-none hover:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_12px_48px_rgba(255,255,255,0.16)] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-4 focus-visible:ring-offset-bg-default"
-      data-playing={isPlaying && !isLoading}
-      onClick={isPlaying ? onPause : onPlay}
+      className="cursor-pointer rounded-full bg-bg-inverted p-2 outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-4 focus-visible:ring-offset-bg-default"
+      initial={{ padding: "14px 14px" }}
+      key="audio"
+      onClick={handleClick}
+      // A mouse click must not keep focus: Space then stays the page's play and pause.
       onMouseDown={(event) => event.preventDefault()}
+      transition={{ bounce: 0.6, duration: 1, type: "spring" }}
       type="button"
+      whileHover={{ padding: "18px 22px" }}
+      whileTap={{ padding: "18px 22px" }}
     >
-      <svg
-        aria-hidden="true"
-        className={`${swap} size-5 translate-x-px ${isPlaying ? hidden : shown}`}
-        viewBox="0 0 24 24"
+      <motion.div
+        animate={{
+          filter: "blur(0px)",
+          opacity: 1,
+        }}
+        className="flex h-4.5 w-full items-center gap-1 rounded-full"
+        exit={{ filter: "blur(4px)", opacity: 0 }}
+        initial={{ filter: "blur(4px)", opacity: 0 }}
+        transition={{ bounce: 0.35, type: "spring" }}
       >
-        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor" />
-      </svg>
-      <span
-        aria-hidden="true"
-        className={`${swap} flex h-5 w-5 items-center justify-between ${isPlaying ? shown : hidden}`}
-      >
-        {BARS.map(({ delay, duration }) => (
-          <span
-            className="noctua-bar h-full w-0.5 rounded-full bg-current"
-            key={delay}
-            style={{ animationDelay: `${delay}ms`, animationDuration: `${duration}ms` }}
+        {heights.map((height, index) => (
+          <motion.div
+            animate={{
+              height: Math.max(4, height * 14),
+            }}
+            className="w-px rounded-full bg-bg-default"
+            initial={{ height: 1 }}
+            key={`bar-${index + 1}`}
+            transition={{
+              damping: 10,
+              stiffness: 300,
+              type: "spring",
+            }}
           />
         ))}
-      </span>
-    </button>
+      </motion.div>
+    </motion.button>
   );
 }

@@ -14,6 +14,6 @@ pnpm dev                         # http://localhost:3004
 pnpm lint && pnpm check-types && pnpm test
 ```
 
-Deploy by hand: `pnpm build:staging` (or `build:production`), then `pnpm deploy`.
+Deploy by hand: `pnpm build:staging` (or `build:production`), then `pnpm run deploy`.
 
 `CLAUDE.md` holds the conventions and the layers.

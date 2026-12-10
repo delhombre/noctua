@@ -3,7 +3,7 @@ import { selectDeployTarget } from "./deploy-targets.ts";
 
 /**
  * One Worker per target, picked by NOCTUA_TARGET when the app is built (`pnpm build:staging` or
- * `pnpm build:production`, then `pnpm deploy`, which ships what the build wrote). The Worker holds no
+ * `pnpm build:production`, then `pnpm run deploy`, which ships what the build wrote). The Worker holds no
  * state: its only secret is the Jamendo key, set on the Worker itself and, for `pnpm dev`, in `.dev.vars`.
  */
 const { name, routes, siteUrl } = selectDeployTarget();

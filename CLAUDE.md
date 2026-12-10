@@ -53,7 +53,7 @@ Conventional Commit, open the PR.
 ```bash
 pnpm dev                 # http://localhost:3004, secrets from .dev.vars
 pnpm lint | check-types | test
-pnpm build:staging && pnpm deploy      # or build:production
+pnpm build:staging && pnpm run deploy      # or build:production
 ```
 
 ## Guardrails

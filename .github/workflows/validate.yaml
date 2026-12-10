@@ -1,7 +1,7 @@
 name: Validate
 
 # Validation only: install, lint, types, tests. Nothing here deploys.
-# noctua ships to Cloudflare Workers by hand with `pnpm build:staging` then `pnpm deploy`.
+# noctua ships to Cloudflare Workers by hand with `pnpm build:staging` then `pnpm run deploy`.
 
 on:
   pull_request:

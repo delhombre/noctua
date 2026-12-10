@@ -1,0 +1,2 @@
+# Copy to .dev.vars for `pnpm dev`. Without a key, noctua plays its three local tracks.
+JAMENDO_CLIENT_ID=

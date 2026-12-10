@@ -1,7 +1,8 @@
+import { MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
 import type { FoundTracks } from "@/application/find-tracks";
-import { pickBackgroundPalette } from "@/presentation/background-palette";
-import { Color4Background } from "@/presentation/components/color4-background";
+import { AmbientGlow } from "@/presentation/components/ambient-glow";
+import { FocusHint } from "@/presentation/components/focus-hint";
 import { MusicToggleButton } from "@/presentation/components/music-toggle-button";
 import { PlayPrompt } from "@/presentation/components/play-prompt";
 import { PlaybackDock } from "@/presentation/components/playback-dock";
@@ -30,8 +31,6 @@ export function Player({ initialTracks, loadTracks }: PlayerProps) {
   const playback = usePlayback({ audio, onEnded: playlist.goToNext, track: playlist.track, turn: playlist.turn });
   const sleepTimer = useSleepTimer(playback.stop);
   const [isFocusMode, setIsFocusMode] = useState(false);
-  const [isBackgroundOn, setIsBackgroundOn] = useState(false);
-  const [backgroundShuffle, setBackgroundShuffle] = useState(0);
 
   useTrackFades(audio);
   usePreloadedTrack(isNextTrackDue(playback) ? playlist.nextTrack : undefined);
@@ -45,10 +44,7 @@ export function Player({ initialTracks, loadTracks }: PlayerProps) {
 
   const togglePlay = playback.status === "playing" ? playback.pause : playback.play;
   const toggleFocus = () => setIsFocusMode((current) => !current);
-  const toggleBackground = () => {
-    setIsBackgroundOn((current) => !current);
-    setBackgroundShuffle(Math.floor(Math.random() * 10_000));
-  };
+  const exitFocus = () => setIsFocusMode(false);
 
   useMediaSession({
     onNext: playlist.goToNext,
@@ -60,6 +56,7 @@ export function Player({ initialTracks, loadTracks }: PlayerProps) {
   });
 
   useShortcuts({
+    "exit-focus": exitFocus,
     focus: toggleFocus,
     mute: playback.toggleMute,
     next: playlist.goToNext,
@@ -72,51 +69,51 @@ export function Player({ initialTracks, loadTracks }: PlayerProps) {
     return null;
   }
 
+  const isPlaying = playback.status === "playing";
+
   return (
-    <div className="flex size-full flex-col items-center justify-center">
-      <Color4Background isActive={isBackgroundOn} palette={pickBackgroundPalette(track.id, backgroundShuffle)} />
-      {isFocusMode ? null : (
-        <TrackInfoPanel
-          isBuffering={playback.isBuffering}
-          playbackStatus={playback.status}
-          track={track}
-          upcomingTracks={playlist.upcoming}
-        />
-      )}
-      <PlayPrompt isBackgroundActive={isBackgroundOn} />
-      <div className="translate-y-8 sm:translate-y-0">
-        <MusicToggleButton
-          isLoading={playback.isBuffering}
-          isPlaying={playback.status === "playing"}
-          onPause={playback.pause}
-          onPlay={playback.play}
-        />
+    <MotionConfig reducedMotion="user">
+      <div className="flex size-full flex-col items-center justify-center">
+        <AmbientGlow isPlaying={isPlaying} track={track} />
+        {/* Focus mode hides every control: only the music and its glow stay. Esc or F brings them back. */}
+        <div
+          className={`transition-opacity duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+            isFocusMode ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+          inert={isFocusMode}
+        >
+          <TrackInfoPanel
+            isBuffering={playback.isBuffering}
+            playbackStatus={playback.status}
+            track={track}
+            upcomingTracks={playlist.upcoming}
+          />
+          <div className="fixed inset-0 m-auto flex size-fit items-center justify-center">
+            <div className="relative">
+              <PlayPrompt isVisible={!isPlaying} />
+              <MusicToggleButton
+                isLoading={playback.isBuffering}
+                isPlaying={isPlaying}
+                onPause={playback.pause}
+                onPlay={playback.play}
+              />
+            </div>
+          </div>
+          <TrackProgress currentTime={playback.currentTime} duration={playback.duration} onSeek={playback.seek} />
+          <PlaybackDock
+            canNavigate={playlist.canNavigate}
+            isMuted={playback.isMuted}
+            onBack={playlist.goToPrevious}
+            onFocus={toggleFocus}
+            onForward={playlist.goToNext}
+            onStop={playback.stop}
+            onToggleMute={playback.toggleMute}
+            onToggleSleep={sleepTimer.cycle}
+            sleepMinutes={sleepTimer.minutes}
+          />
+        </div>
+        <FocusHint isFocusMode={isFocusMode} onExit={exitFocus} />
       </div>
-      <TrackProgress
-        currentTime={playback.currentTime}
-        duration={playback.duration}
-        isFocusMode={isFocusMode}
-        isPlaying={playback.status === "playing"}
-        onSeek={playback.seek}
-        onToggleFocus={toggleFocus}
-      />
-      {isFocusMode ? null : (
-        <PlaybackDock
-          canNavigate={playlist.canNavigate}
-          isFocusMode={isFocusMode}
-          isMuted={playback.isMuted}
-          isPlaying={playback.status === "playing"}
-          isRandomBackground={isBackgroundOn}
-          onBack={playlist.goToPrevious}
-          onFocus={toggleFocus}
-          onForward={playlist.goToNext}
-          onStop={playback.stop}
-          onToggleMute={playback.toggleMute}
-          onToggleRandomBackground={toggleBackground}
-          onToggleSleep={sleepTimer.cycle}
-          sleepMinutes={sleepTimer.minutes}
-        />
-      )}
-    </div>
+    </MotionConfig>
   );
 }

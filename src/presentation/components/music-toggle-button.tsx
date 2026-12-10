@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 const barsCount = 5;
 const getRandomHeights = () => Array.from({ length: barsCount }, () => Math.random() * 0.8 + 0.2);
 
+/**
+ * The play button, from Skiper UI's "Music toggle btn" (skiper25, free licence with attribution):
+ * a white pill whose bars dance while music plays and widens under the pointer. Kept as Bruno chose
+ * it; made a real button (label, focus ring, Space via the page shortcut).
+ */
 export function MusicToggleButton({
   isLoading = false,
   isPlaying,
@@ -51,12 +56,17 @@ export function MusicToggleButton({
   };
 
   return (
-    <motion.div
-      className="cursor-pointer rounded-full bg-bg-inverted p-2"
+    <motion.button
+      aria-keyshortcuts="Space"
+      aria-label={isPlaying ? "Pause" : "Play"}
+      className="cursor-pointer rounded-full bg-bg-inverted p-2 outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-4 focus-visible:ring-offset-bg-default"
       initial={{ padding: "14px 14px" }}
       key="audio"
       onClick={handleClick}
+      // A mouse click must not keep focus: Space then stays the page's play and pause.
+      onMouseDown={(event) => event.preventDefault()}
       transition={{ bounce: 0.6, duration: 1, type: "spring" }}
+      type="button"
       whileHover={{ padding: "18px 22px" }}
       whileTap={{ padding: "18px 22px" }}
     >
@@ -86,6 +96,6 @@ export function MusicToggleButton({
           />
         ))}
       </motion.div>
-    </motion.div>
+    </motion.button>
   );
 }

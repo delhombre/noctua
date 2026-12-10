@@ -17,3 +17,9 @@ pnpm lint && pnpm check-types && pnpm test
 Deploy by hand: `pnpm build:staging` (or `build:production`), then `pnpm deploy`.
 
 `CLAUDE.md` holds the conventions and the layers.
+
+## Credits
+
+- Music: Creative Commons tracks from [Jamendo](https://www.jamendo.com), credited on each track.
+- The play button is Skiper UI's "Music toggle btn" ([skiper25](https://skiper-ui.com/v1/skiper25)),
+  used under its free licence, which asks for attribution.

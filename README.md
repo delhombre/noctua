@@ -14,7 +14,9 @@ pnpm dev                         # http://localhost:3004
 pnpm lint && pnpm check-types && pnpm test
 ```
 
-Deploy by hand: `pnpm build:staging` (or `build:production`), then `pnpm run deploy`.
+Each merge on main ships to staging (https://noctua-staging.dogbasebruno.workers.dev). Production
+(https://noctua.brunodogbase.tech) ships when the owner runs the CI workflow by hand on main. By
+hand, if needed: `pnpm build:staging` (or `build:production`), then `pnpm run deploy`.
 
 `CLAUDE.md` holds the conventions and the layers.
 

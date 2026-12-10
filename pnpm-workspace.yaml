@@ -1,0 +1,8 @@
+# Install lifecycle scripts are opt-in. Only these packages may run them.
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - '@swc/core'
+  - esbuild
+  - lefthook
+  - sharp
+  - workerd

@@ -1,5 +1,5 @@
-import { cn } from "@craft/utils";
 import { motion } from "motion/react";
+import { cn } from "@/lib/cn";
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 

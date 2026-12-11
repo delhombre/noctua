@@ -4,6 +4,8 @@ export interface DeployTarget {
   readonly name: string;
   /** Zone routes on brunodogbase.tech (not custom domains: back out by deleting the route). */
   readonly routes: readonly string[];
+  /** Whether search engines may index it, bound as NOCTUA_SEARCH_INDEXING (`on` or `off`). */
+  readonly searchIndexing: boolean;
   /** Public origin, bound as NOCTUA_SITE_URL. */
   readonly siteUrl: string;
 }
@@ -14,9 +16,15 @@ export const DEPLOY_TARGETS: Readonly<Record<DeployTargetName, DeployTarget>> = 
   production: {
     name: "noctua-prod",
     routes: ["noctua.brunodogbase.tech/*"],
+    searchIndexing: true,
     siteUrl: "https://noctua.brunodogbase.tech",
   },
-  staging: { name: "noctua-staging", routes: [], siteUrl: "https://noctua-staging.dogbasebruno.workers.dev" },
+  staging: {
+    name: "noctua-staging",
+    routes: [],
+    searchIndexing: false,
+    siteUrl: "https://noctua-staging.dogbasebruno.workers.dev",
+  },
 };
 
 /** The target named by NOCTUA_TARGET (`staging` by default); throws for an unknown name. */

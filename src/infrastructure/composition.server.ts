@@ -14,3 +14,6 @@ export function trackSources(): FindTracksDeps {
 }
 
 export const siteUrl = (): string => env.NOCTUA_SITE_URL ?? "http://localhost:3004";
+
+/** Only the public site opens itself to search engines; staging and `pnpm dev` stay closed. */
+export const searchIndexing = (): boolean => env.NOCTUA_SEARCH_INDEXING === "on";

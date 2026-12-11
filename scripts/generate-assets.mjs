@@ -26,7 +26,10 @@ async function generate() {
 
   // 2b. The web manifest's icons, which an install prompt asks for.
   for (const size of [192, 512]) {
-    await sharp(FAVICON_SVG).resize(size, size).png().toFile(path.join(PUBLIC_DIR, `icon-${size}.png`));
+    await sharp(FAVICON_SVG)
+      .resize(size, size)
+      .png()
+      .toFile(path.join(PUBLIC_DIR, `icon-${size}.png`));
     console.log(`Generated icon-${size}.png`);
   }
 

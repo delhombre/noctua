@@ -6,7 +6,7 @@ import { selectDeployTarget } from "./deploy-targets.ts";
  * `pnpm build:production`, then `pnpm run deploy`, which ships what the build wrote). The Worker holds no
  * state: its only secret is the Jamendo key, set on the Worker itself and, for `pnpm dev`, in `.dev.vars`.
  */
-const { name, routes, siteUrl } = selectDeployTarget();
+const { name, routes, searchIndexing, siteUrl } = selectDeployTarget();
 
 export default defineConfig({
   worker: defineWorker({
@@ -15,6 +15,7 @@ export default defineConfig({
     entrypoint: "@tanstack/react-start/server-entry",
     env: {
       JAMENDO_CLIENT_ID: bindings.secret(),
+      NOCTUA_SEARCH_INDEXING: bindings.text(searchIndexing ? "on" : "off"),
       NOCTUA_SITE_URL: bindings.text(siteUrl),
     },
     exports: {

@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { findTracks } from "@/application/find-tracks";
+import { renderStructuredData } from "@/application/site-files";
 import { trackPageRequestSchema } from "@/application/track-page-request";
 import { pickStartOffset } from "@/domain/catalog-position";
 import { siteUrl, trackSources } from "@/infrastructure/composition.server";
+import { APP_DESCRIPTION } from "@/presentation/app-description";
 import { Player } from "@/presentation/components/player";
 import type { LoadTracks } from "@/presentation/hooks/use-playlist";
 
@@ -28,7 +30,16 @@ export const Route = createFileRoute("/")({
     meta: loaderData
       ? [
           { content: `${loaderData.siteUrl}/og.png`, property: "og:image" },
+          { content: `${loaderData.siteUrl}/og.png`, name: "twitter:image" },
           { content: `${loaderData.siteUrl}/`, property: "og:url" },
+        ]
+      : [],
+    scripts: loaderData
+      ? [
+          {
+            children: renderStructuredData({ description: APP_DESCRIPTION, origin: loaderData.siteUrl }),
+            type: "application/ld+json",
+          },
         ]
       : [],
   }),

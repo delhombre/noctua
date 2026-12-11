@@ -6,6 +6,7 @@ describe("selectDeployTarget", () => {
     expect(selectDeployTarget({})).toEqual({
       name: "noctua-staging",
       routes: [],
+      searchIndexing: false,
       siteUrl: "https://noctua-staging.dogbasebruno.workers.dev",
     });
   });
@@ -15,6 +16,7 @@ describe("selectDeployTarget", () => {
     expect(DEPLOY_TARGETS.production).toEqual({
       name: "noctua-prod",
       routes: ["noctua.brunodogbase.tech/*"],
+      searchIndexing: true,
       siteUrl: "https://noctua.brunodogbase.tech",
     });
   });

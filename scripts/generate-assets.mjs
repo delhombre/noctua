@@ -24,6 +24,12 @@ async function generate() {
   await sharp(FAVICON_SVG).resize(180, 180).png().toFile(path.join(PUBLIC_DIR, "apple-touch-icon.png"));
   console.log("Generated apple-touch-icon.png");
 
+  // 2b. The web manifest's icons, which an install prompt asks for.
+  for (const size of [192, 512]) {
+    await sharp(FAVICON_SVG).resize(size, size).png().toFile(path.join(PUBLIC_DIR, `icon-${size}.png`));
+    console.log(`Generated icon-${size}.png`);
+  }
+
   // 3. Generate OG Image
   await sharp(OG_SVG).resize(1200, 630).png().toFile(path.join(PUBLIC_DIR, "og.png"));
   console.log("Generated og.png");

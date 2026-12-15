@@ -6,20 +6,10 @@
 
 <p align="center">
   A night music player. Calm Creative Commons music, one button, nothing else on the screen.
-  <br>
-  <a href="https://noctua.brunodogbase.tech"><strong>noctua.brunodogbase.tech</strong></a>
-</p>
-
-<p align="center">
-  <img src="docs/listening.webp" alt="noctua playing a track at night, with the queue on the side">
 </p>
 
 Press play and the music finds you: Jamendo's calm Creative Commons catalogue, picked for the
 hour, faded in and out, every track credited. Your listening history stays in your browser.
-
-<p align="center">
-  <img src="docs/phone.webp" width="720" alt="noctua on a phone">
-</p>
 
 <details>
 <summary><strong>Under the hood</strong></summary>

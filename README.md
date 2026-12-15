@@ -1,27 +1,67 @@
-# noctua
+<p align="center">
+  <img src="public/favicon.svg" width="72" height="72" alt="">
+</p>
 
-A night music player. It plays calm Creative Commons music from Jamendo (three bundled tracks
-when Jamendo has nothing) behind an ambient, slowly shifting background.
+<h1 align="center">noctua</h1>
 
-TanStack Start on Cloudflare Workers. The Worker holds no state: it reads a page of the Jamendo
-catalogue for the browser, and each browser keeps its own listening history. Moved out of the
-`brunodogbase.tech` monorepo on 2026-12-09 with its history.
+<p align="center">
+  A night music player. Calm Creative Commons music, one button, nothing else on the screen.
+  <br>
+  <a href="https://noctua.brunodogbase.tech"><strong>noctua.brunodogbase.tech</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/listening.webp" alt="noctua playing a track at night, with the queue on the side">
+</p>
+
+Press play and the music finds you: Jamendo's calm Creative Commons catalogue, picked for the
+hour, faded in and out, every track credited. Your listening history stays in your browser.
+
+<p align="center">
+  <img src="docs/phone.webp" width="720" alt="noctua on a phone">
+</p>
+
+<details>
+<summary><strong>Under the hood</strong></summary>
+
+<br>
+
+TanStack Start on a stateless Cloudflare Worker, in clean architecture:
+
+```mermaid
+flowchart LR
+  routes[routes] --> application
+  routes --> infrastructure
+  presentation --> application
+  infrastructure --> application
+  application --> domain
+```
+
+- `domain`: tracks, the playlist, the listening history, licences. Pure TypeScript.
+- `application`: the `MusicCatalog` port and the use case that finds tracks.
+- `infrastructure`: the Jamendo catalogue, and three bundled tracks when Jamendo has nothing.
+- `presentation`: React, one hook per concern (audio, fades, lock screen, sleep timer).
+
+</details>
+
+<details>
+<summary><strong>Run it locally</strong></summary>
+
+<br>
 
 ```bash
 pnpm install
-cp .dev.vars.example .dev.vars   # add a Jamendo client id, or leave it empty for the local tracks
+cp .dev.vars.example .dev.vars   # a Jamendo client id, or nothing for the bundled tracks
 pnpm dev                         # http://localhost:3004
 pnpm lint && pnpm check-types && pnpm test
 ```
 
-Each merge on main ships to staging (https://noctua-staging.dogbasebruno.workers.dev). Production
-(https://noctua.brunodogbase.tech) ships when the owner runs the CI workflow by hand on main. By
-hand, if needed: `pnpm build:staging` (or `build:production`), then `pnpm run deploy`.
-
-`CLAUDE.md` holds the conventions and the layers.
+</details>
 
 ## Credits
 
-- Music: Creative Commons tracks from [Jamendo](https://www.jamendo.com), credited on each track.
-- The play button is Skiper UI's "Music toggle btn" ([skiper25](https://skiper-ui.com/v1/skiper25)),
-  used under its free licence, which asks for attribution.
+- Music from [Jamendo](https://www.jamendo.com), under Creative Commons, credited on each track.
+  Bundled: [Slow and Steady](https://www.jamendo.com/track/2037612) by Moonwalk (CC BY 3.0),
+  [Liquid Light](https://www.jamendo.com/track/838195) by Zoltan Percsich (CC BY-SA 3.0),
+  [Dybass](https://www.jamendo.com/track/1257130) by bog (CC BY-SA 3.0).
+- Play button: Skiper UI's [Music toggle btn](https://skiper-ui.com/v1/skiper25).

@@ -28,9 +28,6 @@ use warnings;
 
 my @exempt_paths = (
     qr{^CLAUDE\.md$},                        # states the rule, so it quotes the character
-    qr{^\.claude/agents/tech-writer\.md$},   # same
-    qr{^\.claude/skills/},                   # vendored skill packs
-    qr{^docs/mcp-sdk\.md$},                  # verbatim copy of the upstream SDK README
 );
 
 my $file = "";

@@ -4,28 +4,6 @@ A night music player: calm Creative Commons music from Jamendo (three local trac
 behind an ambient player. TanStack Start on Cloudflare Workers. It left the `brunodogbase.tech`
 monorepo on 2026-12-09 with its full history, and was rebuilt from Next.js the same day.
 
-This file is the harness's cheapest **feedforward guide**, loaded every session. Keep it tight.
-
-## The craft harness
-
-`Agent = Model + Harness`. The harness here = **guides** (this file, the agents, the skills)
-+ **sensors** (Biome/Ultracite, `tsc`, Vitest, the architecture test, git hooks). Write code
-so the sensors pass first try.
-
-| Agent (`.claude/agents/`) | Use it to |
-|---|---|
-| `senior-architect` | Design boundaries/layers/ports **before** building something non-trivial |
-| `senior-engineer` | Implement / change production code (prod-ready, test-backed) |
-| `test-writer` | Write failing tests first (TDD) or a safety net before refactoring |
-| `refactor-specialist` | Restructure without changing behaviour (needs green tests first) |
-| `senior-code-reviewer` | Review a diff/branch/PR before merge (the local PR gate) |
-| `senior-devops-sre` | CI/CD, deploys, env/secrets, incidents |
-| `tech-writer` | READMEs, ADRs, docs, changelogs, PR descriptions |
-
-Local PR workflow: `senior-architect` (if needed), `senior-engineer` implements test-first,
-`/craft-review` runs `senior-code-reviewer` on the branch diff, fix blocking findings,
-Conventional Commit, open the PR.
-
 ## Layers (`tests/architecture` enforces them)
 
 - `src/domain`: tracks, the playlist, the listening history, licences. Pure, no package.
@@ -64,4 +42,4 @@ pnpm build:staging && pnpm run deploy      # by hand, if CI is down; or build:pr
   environments `staging` and `production`, never in the repo. A hand deploy from a Mac still works.
 - The only secret is `JAMENDO_CLIENT_ID`, set on the Worker and in `.dev.vars` (`.dev.vars.example`).
 - Jamendo's API is free for non-commercial use only: no ads, no paywall without their licence.
-- Work on a feature branch; never push WIP to `main`. The hooks enforce this.
+- Work on a feature branch and merge through a pull request; never push WIP to `main`.

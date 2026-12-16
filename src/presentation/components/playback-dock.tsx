@@ -52,7 +52,7 @@ export function PlaybackDock(props: PlaybackDockProps) {
       >
         <SleepGlyph isActive={props.sleepMinutes !== null} />
         {props.sleepMinutes === null ? null : (
-          <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-6 items-center justify-center rounded-full bg-content-emphasis px-1 font-semibold text-[9px] text-bg-default tabular-nums leading-4">
+          <span className="absolute -inset-e-0.5 -top-0.5 inline-flex min-w-6 items-center justify-center rounded-full bg-content-emphasis px-1 font-semibold text-[9px] text-bg-default tabular-nums leading-4">
             {props.sleepMinutes}
           </span>
         )}
@@ -96,7 +96,7 @@ function DockButton({ children, disabled = false, hint, isPressed, label, onClic
         className="noctua-tooltip absolute bottom-full left-1/2 mb-2 whitespace-nowrap rounded-md bg-bg-inverted px-2 py-1 font-medium text-[11px] text-bg-default shadow-lg"
       >
         {label}
-        {hint ? <span className="ml-1.5 text-bg-default/50">{hint}</span> : null}
+        {hint ? <span className="ms-1.5 text-bg-default/50">{hint}</span> : null}
       </span>
     </button>
   );
